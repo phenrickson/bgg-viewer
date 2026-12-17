@@ -17,8 +17,8 @@ inside those repos is tracked there, not here.
   coordinates and neighbours, so a refit of the embedding may change what the tour says.*
 - **About the data.** Explain ratings, complexity, player-count votes and the predictions.
   The page and charts exist; the copy is still placeholder.
-- **Map and Explore together.** Select games on the map and open them in Explore, or see an
-  Explore set on the map.
+- **From the map back to Explore.** Select games on the map and open them in Explore. The
+  other direction exists: Explore's Map link opens your current set on the map.
 - **Saved queries.** Name a set and come back to it. Explore's filters already live in the
   URL, so a link works today; there is nowhere to keep one.
 - **Comparing collections.** What two people both own, and how alike their shelves are.
@@ -44,6 +44,14 @@ inside those repos is tracked there, not here.
   one shared registration code. Planning includes working out what a sudden influx of users
   would cost on the current architecture, and what breaks first. *Users live in the shared
   warehouse table, `core.users`, so each login is a BigQuery query.*
+- **Rethinking Explore's layout.** List / Visualize is all or nothing: either a table of the
+  games or charts about them, never both. Rework the layout, or come up with a separate
+  style. Still vague. Goes hand in hand with the designer, artist and publisher pages, which
+  shouldn't just be "here are the games" either.
+- **Game nights.** Set criteria, pick games, and save them as a session for a night or a trip.
+  *Predictive-models: an ad hoc version was used for the Spain and up-north trips. A local
+  app (`src/selections/app.py`) filters a collection and tags each game lock, maybe or other,
+  plus whether it's coming; a Quarto report turns that into a menu.*
 
 ## Done
 
