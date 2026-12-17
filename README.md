@@ -107,5 +107,6 @@ just clean      # remove .svelte-kit and build
 
 ## Docs
 
+- Roadmap: [docs/roadmap.md](docs/roadmap.md) — what we might build next
 - Design: [docs/superpowers/specs/](docs/superpowers/specs/)
 - Plan: [docs/superpowers/plans/](docs/superpowers/plans/)
