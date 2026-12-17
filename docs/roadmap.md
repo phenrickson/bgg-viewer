@@ -1,11 +1,32 @@
 # Roadmap
 
-Things we're thinking about for the site, from the user's side. It's a loose list to pick
-from and revisit, in no particular order. Add, reword and delete freely. Anything picked up
-gets its own spec.
+Where the site is heading, from the user's side. **Up next** is the order we plan to build in;
+**Ideas** is the full list it draws from, in no particular order. Add, reword, reorder and
+delete freely. Anything picked up gets its own spec.
 
 Where an idea leans on `bgg-data-warehouse` or `bgg-predictive-models`, it says so. Work
 inside those repos is tracked there, not here.
+
+## Up next
+
+1. **Real sign-up and the cost review.** Get it working and available now, without advertising
+   it. Do the cost review first, since it may change how sign-up and later features are built.
+2. **Top games by year.** Small and visual, and the data is already in the catalog.
+3. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
+   show a set of games once, then use it for both.
+4. **What's hot.** Start with newer games, which are fetched weekly. First check how far back
+   the ratings history goes.
+5. **The game tray, then compare games.** Compare is the first thing the tray can do. The tray
+   should also cover getting from the map back to Explore.
+6. **Game nights.** Builds on the tray, and adds saving things to an account. Saved queries is a
+   small step after that.
+7. **User predictions.** The viewer side can be sketched any time; the build waits on the
+   modelling rework.
+8. **A home page for signed-in users.** By now there is enough to put on it.
+9. **Pages anyone can see.** The point where we might start telling people about the site.
+
+Fit in anywhere: About the data, live game of the day, comparing collections. Waiting on
+something: the guided map tour (the embedding refit) and upcoming games (a clearer idea).
 
 ## Ideas
 
