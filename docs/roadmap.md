@@ -28,6 +28,22 @@ inside those repos is tracked there, not here.
   predictions.*
 - **Live game of the day.** Signed-in users get a daily pick from the full catalog, instead
   of the fixed set built with the site.
+- **What's hot.** A weekly report of the games that are changing: rising in user ratings,
+  picking up steam, jumping the most in geek rating. *Warehouse: every fetch of a game's
+  ratings is already kept, so the history exists, but how often a game is fetched depends on
+  its age: weekly for upcoming games and those from this year or the last two, every 2 to 12
+  months for older ones. Weekly movement works for new games today; a surge in an older game
+  would show up late.*
+- **Top games by year.** One simple, highly visual page for the top games of each year by geek
+  rating, over time. Possible today through Explore's filters, a year at a time.
+- **User predictions.** Bring a user's collection model into the site, instead of separate
+  Quarto reports. Start by sketching what it looks like here. *Predictive-models: needs rework
+  of the collection pipeline, probably with a different type of model. Today models are trained
+  for a short list of users in its config. Warehouse: already has a table of user predictions.*
+- **Real sign-up.** Sign up, receive a code by email, and have a verified login, replacing the
+  one shared registration code. Planning includes working out what a sudden influx of users
+  would cost on the current architecture, and what breaks first. *Users live in the shared
+  warehouse table, `core.users`, so each login is a BigQuery query.*
 
 ## Done
 
