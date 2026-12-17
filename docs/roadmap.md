@@ -52,6 +52,18 @@ inside those repos is tracked there, not here.
   *Predictive-models: an ad hoc version was used for the Spain and up-north trips. A local
   app (`src/selections/app.py`) filters a collection and tags each game lock, maybe or other,
   plus whether it's coming; a Quarto report turns that into a menu.*
+- **A tray for picking games.** Add games from anywhere (Explore, the map, Recommend, Lineage)
+  to a small tray that follows you around, then do something with the group: compare them, map
+  them, start a game night. Could be the picking step for game nights and cover getting from
+  the map back to Explore.
+- **Compare games.** Two to four games side by side: complexity, best player count, play time,
+  ratings, and the mechanics they do and don't share.
+- **A home page for signed-in users.** Somewhere for what's hot, the daily game, your
+  predictions and your next game night to show up. Wait until at least one of what's hot or
+  user predictions exists, or it will feel empty.
+- **Pages anyone can see.** Nearly everything is behind the login, so a shared link lands on a
+  sign-in screen. Top games by year and what's hot are good candidates to open up, and could be
+  prebuilt like the landing page to keep visits cheap.
 
 ## Done
 
