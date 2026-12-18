@@ -66,7 +66,7 @@ The trade-off is a wait the first time someone opens one of those tools each day
 ### 2. Similar games from the catalog (bgg-viewer)
 
 The game page takes only IDs and similarity from the API, in order, and looks up each name,
-year, average and geek rating in the catalog. Recommend already works this way:
+year and average rating in the catalog. Recommend already works this way:
 `/api/similar` sends it only IDs and similarity.
 
 - **The catalog has them all.** A game needs at least 30 ratings to appear in a similar list
