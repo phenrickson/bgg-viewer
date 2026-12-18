@@ -11,7 +11,7 @@
  * DuckDB and no network.
  */
 
-import { emptySimilarByProfile, type SimilarGame } from '$lib/game/similar-profiles';
+import { emptySimilarByProfile, type SimilarRef } from '$lib/game/similar-profiles';
 
 /** One catalog row, as DuckDB returns it. List columns arrive as arrays. */
 export interface CatalogGameRow {
@@ -139,7 +139,7 @@ export function gameFromCatalogRow(row: CatalogGameRow) {
 		minAge: null,
 		weightVotes: null,
 		lastUpdated: null,
-		similar: [] as SimilarGame[],
+		similar: [] as SimilarRef[],
 		similarByProfile: emptySimilarByProfile(), // no neighbour lists offline
 		designers: toStrings(row.designers),
 		artists: toStrings(row.artists),

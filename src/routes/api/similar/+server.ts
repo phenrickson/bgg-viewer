@@ -8,12 +8,11 @@
  */
 import { error, json } from '@sveltejs/kit';
 import { warehouseClient, GameNotFoundError, type SimilarWireRow } from '$lib/server/warehouse';
+import { toSimilarRefs } from '$lib/game/similar-details';
 import type { RequestHandler } from './$types';
 
-const toList = (rows: SimilarWireRow[] | undefined) =>
-	(rows ?? []).map((r) => ({ id: r.game_id, similarity: 1 - r.distance }));
 const toProfiles = (p: Record<string, SimilarWireRow[]>) =>
-	Object.fromEntries(Object.entries(p).map(([k, v]) => [k, toList(v)]));
+	Object.fromEntries(Object.entries(p).map(([k, v]) => [k, toSimilarRefs(v)]));
 
 export const GET: RequestHandler = async ({ locals, url }) => {
 	if (!locals.user) throw error(401, 'Sign in required.');
