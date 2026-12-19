@@ -11,8 +11,9 @@ import {
 	DEFAULT_SIMILAR_PROFILE,
 	resolveSimilarProfile,
 	type SimilarProfile,
-	type SimilarGame
+	type SimilarRef
 } from '$lib/game/similar-profiles';
+import { toSimilarRefs } from '$lib/game/similar-details';
 import type { PageServerLoad } from './$types';
 
 /** The subset of `features` this page reads — the raw bag is otherwise untyped. */
@@ -44,17 +45,6 @@ interface Features {
 	/** When the warehouse last refreshed this game. Ratings move; the page should say when. */
 	last_updated: string | null;
 }
-
-const mapSimilar = (rows: SimilarWireRow[]): SimilarGame[] =>
-	rows.map((s) => ({
-		id: s.game_id,
-		name: s.name,
-		year: s.year_published,
-		// 1 = exact match, 0 = no relation — the measure's own bounds.
-		similarity: 1 - s.distance,
-		average: s.average_rating ?? null,
-		geek: s.geek_rating ?? null
-	}));
 
 /**
  * The five model outputs, plus who produced each. `bgg_predictions` is year-filtered, so a
@@ -141,8 +131,8 @@ function toViewModel(doc: GameDocument) {
 	// fall back to that so the page still works (the switcher then offers "Most Similar" alone).
 	const wire: Record<string, SimilarWireRow[]> = doc.similar_profiles ?? { similar: doc.similar };
 	const similarByProfile = Object.fromEntries(
-		SIMILAR_PROFILES.map((p) => [p, mapSimilar(wire[p] ?? [])])
-	) as Record<SimilarProfile, SimilarGame[]>;
+		SIMILAR_PROFILES.map((p) => [p, toSimilarRefs(wire[p])])
+	) as Record<SimilarProfile, SimilarRef[]>;
 
 	return {
 		id: doc.game_id,

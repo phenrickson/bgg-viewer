@@ -44,6 +44,8 @@
     type Lists,
     type Hit,
     type Section,
+    type ListsSource,
+    onlyTen
   } from '$lib/recommend/sources';
   import ResultSection, { type Game, type Item, type Display } from './ResultSection.svelte';
 
@@ -294,7 +296,7 @@
   });
 
   /** Where the answer on screen came from: ranked here, or the warehouse's stored top 10. */
-  let listsSource = $state<'local' | 'warehouse'>('local');
+  let listsSource = $state<ListsSource>('local');
 
   /** *Anywhere*'s backup, while the vectors load or if they fail: the precomputed lists from
    *  the game's warehouse document (10 per list). */
@@ -322,7 +324,7 @@
     if (id == null || catalog.status !== 'ready') return;
     const mine = ++token;
     status = 'loading';
-    const done = (out: Lists, from: 'local' | 'warehouse') => {
+    const done = (out: Lists, from: ListsSource) => {
       lists = out;
       listsSource = from;
       listsFor = `${id}|${p}|${n}`;
@@ -332,8 +334,9 @@
     };
     if (p === 'all') {
       // Ranked here once the vectors are in. Until then (or if they fail) the warehouse answers;
-      // the vectors landing later never replace an answer already on screen, so it's untracked.
-      const v = untrack(() => vectors);
+      // the vectors landing later never replace an answer of 10 already on screen, so that's
+      // untracked. Asked for more than the warehouse's 10, they do: the list fills in.
+      const v = n > 10 ? vectors : untrack(() => vectors);
       if (v) return done(rankCatalog(v, id, new Set(), n), 'local');
       (async () => {
         const out = toStyles(await fromApi(id));
@@ -500,11 +503,11 @@
   ];
 
   // --- How many per list: the control (options follow the answer's source) --------------
-  /** The warehouse stores 10 per list, so with its answer on screen more can't be had. */
+  const heldAtTen = $derived(onlyTen(listsSource, vectors !== null));
   const COUNT_OPTIONS = $derived(
-    COUNTS.map((n) => ({ value: n, label: String(n), disabled: listsSource === 'warehouse' && n > 10 }))
+    COUNTS.map((n) => ({ value: n, label: String(n), disabled: heldAtTen && n > 10 }))
   );
-  const countShown = $derived(listsSource === 'warehouse' ? 10 : count);
+  const countShown = $derived(heldAtTen ? 10 : count);
 
   // --- Start -------------------------------------------------------------------------------
   /** How many games each Start row offers (the row shows as many as fit, up to this). */

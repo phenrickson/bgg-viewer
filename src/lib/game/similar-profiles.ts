@@ -14,20 +14,22 @@
 export const SIMILAR_PROFILES = ['similar', 'recommender', 'sicko'] as const;
 export type SimilarProfile = (typeof SIMILAR_PROFILES)[number];
 
-/** A neighbour row as the game-detail card renders it (`similarity = 1 - distance`).
- *  `average` / `geek` are null on a warehouse deployed before bgg-data-warehouse #112. */
-export interface SimilarGame {
+/** A neighbour as the server sends it, best first. */
+export interface SimilarRef {
 	id: number;
+	similarity: number;
+}
+
+/** A neighbour with its details from the catalog, as the game-detail card renders it. */
+export interface SimilarGame extends SimilarRef {
 	name: string;
 	year: number | null;
-	similarity: number;
 	average: number | null;
-	geek: number | null;
 }
 
 /** An empty list for every profile — the offline / no-data shape. `Record<SimilarProfile,
  *  …>` fails to compile if a profile is added without a key here. */
-export const emptySimilarByProfile = (): Record<SimilarProfile, SimilarGame[]> => ({
+export const emptySimilarByProfile = (): Record<SimilarProfile, SimilarRef[]> => ({
 	similar: [],
 	recommender: [],
 	sicko: []

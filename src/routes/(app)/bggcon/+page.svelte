@@ -92,7 +92,7 @@
   onMount(() => {
     sourceChoice = savedChoice();
     initCatalog();
-    // The home page starts this too; here for a visit straight to this page.
+    // Loaded now, so similar games don't wait on a click.
     fetchVectors().catch((e) => console.error('vectors failed', e));
     stars.load().catch((e) => console.error('stars failed', e));
   });

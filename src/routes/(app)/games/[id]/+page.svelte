@@ -15,7 +15,7 @@
   import { compactCounts } from '$lib/catalog/players';
   import { onMount, untrack } from 'svelte';
   import { replaceState } from '$app/navigation';
-  import { catalog, query } from '$lib/catalog/catalog.svelte';
+  import { catalog, initCatalog, query } from '$lib/catalog/catalog.svelte';
   import { gameFromCatalogRow, type CatalogGameRow } from '$lib/catalog/game-from-catalog';
   import { fetchThumbnailMap } from '$lib/catalog/thumbnails';
   import { decodeEntities } from '$lib/utils/html-entities';
@@ -27,6 +27,7 @@
     SIMILAR_PROFILE_BLURBS,
     type SimilarProfile
   } from '$lib/game/similar-profiles';
+  import { joinSimilar, similarDetailsSql, type SimilarDetailRow } from '$lib/game/similar-details';
   import { complexityColor } from '$lib/game/similarity';
   import SimilarRow from '$lib/game/SimilarRow.svelte';
   import { SegmentedControl } from '$lib/components/ui/segmented-control';
@@ -64,7 +65,39 @@
     profile = data.profile;
   });
 
-  const similarList = $derived(g?.similarByProfile?.[profile] ?? g?.similar ?? []);
+  const similarRefs = $derived(g?.similarByProfile[profile] ?? []);
+
+  /**
+   * Names, years and ratings for all three lists, from the catalog. Kept with the game they
+   * were looked up for, so the last game's rows never fill in this one's list.
+   */
+  let similarDetails = $state.raw<{ gameId: number; rows: SimilarDetailRow[] } | null>(null);
+  let similarFailed = $state(false);
+  /** Discards a lookup whose game is no longer the one on screen. */
+  let similarToken = 0;
+
+  $effect(() => {
+    similarFailed = false;
+    const mine = ++similarToken;
+    if (!g || catalog.status !== 'ready') return;
+    const gameId = g.id;
+    const sql = similarDetailsSql(g.similarByProfile);
+    if (!sql) return;
+    query<SimilarDetailRow>(sql)
+      .then((rows) => {
+        if (mine === similarToken) similarDetails = { gameId, rows };
+      })
+      .catch((e) => {
+        if (mine !== similarToken) return;
+        console.error('similar-games lookup failed', e);
+        similarFailed = true;
+      });
+  });
+
+  const similarReady = $derived(similarDetails != null && similarDetails.gameId === g?.id);
+  const similarList = $derived(
+    similarReady && similarDetails ? joinSimilar(similarRefs, similarDetails.rows) : []
+  );
 
   function pickProfile(p: SimilarProfile) {
     profile = p;
@@ -74,15 +107,14 @@
   }
 
   /**
-   * `game_id → thumbnail`, for the "Similar games" list only. This page doesn't otherwise
-   * load the catalog or DuckDB in online mode — `data.game` already carries everything else
-   * server-side — so pulling in the whole ~5MB catalog + WASM engine just to look up a
-   * handful of thumbnails would be a bad trade. `fetchThumbnailMap` reads the same small
-   * artifact Explore/Discover use, parsed directly with apache-arrow, no DuckDB involved.
-   * Fire-and-forget: a failed or slow fetch just leaves the initials placeholder in place.
+   * `game_id → thumbnail`, for the "Similar games" list only. `fetchThumbnailMap` reads the
+   * same small artifact Explore/Discover use, parsed directly with apache-arrow, so art
+   * doesn't wait for DuckDB. Fire-and-forget: a failed or slow fetch just leaves the initials placeholder in place.
    */
   let thumbById = $state<Map<number, string>>(new Map());
   onMount(() => {
+    // For similar games' details and this game's standing. Nothing else here waits for it.
+    initCatalog();
     fetchThumbnailMap()
       .then((m) => (thumbById = m))
       .catch((e) => console.error('similar-games thumbnail lookup failed (non-fatal)', e));
@@ -171,9 +203,8 @@
    * two ranks — overall, and against the games it actually launched alongside, which is the
    * fairer comparison for anything recent (a 2023 release competes with 2023, not with 1995).
    *
-   * One pass over the in-browser catalog computes all of it, and only if the catalog is
-   * already warm — you came via Explore or the nav search. Worth a sentence, not worth
-   * pulling a megabyte on a deep link.
+   * One pass over the in-browser catalog computes all of it, once the catalog is ready: at
+   * once if you came via Explore, a little after the rest of the page on a direct link.
    */
   type Standing = {
     geek_pos: number;
@@ -673,7 +704,18 @@
         {#if !data.offline}
           <p class="sim-desc">{SIMILAR_PROFILE_BLURBS[profile]}</p>
         {/if}
-        {#if similarList.length}
+        {#if data.offline}
+          <!-- PLACEHOLDER copy — Phil writes the final strings. "Not computed" is a claim about
+               the data; offline the embeddings exist and are simply out of reach, which is a
+               different thing and shouldn't read as an empty result. -->
+          <div class="empty">Similar games need the warehouse — unavailable offline.</div>
+        {:else if similarRefs.length && (similarFailed || catalog.status === 'error')}
+          <!-- PLACEHOLDER copy — Phil writes the final strings. -->
+          <div class="empty">Couldn’t load similar games.</div>
+        {:else if similarRefs.length && !similarReady}
+          <!-- PLACEHOLDER copy — Phil writes the final strings. -->
+          <div class="empty">Loading similar games…</div>
+        {:else if similarList.length}
           <div class="sim">
             {#each similarList as s (s.id)}
               <SimilarRow
@@ -686,11 +728,6 @@
               />
             {/each}
           </div>
-        {:else if data.offline}
-          <!-- PLACEHOLDER copy — Phil writes the final strings. "Not computed" is a claim about
-               the data; offline the embeddings exist and are simply out of reach, which is a
-               different thing and shouldn't read as an empty result. -->
-          <div class="empty">Similar games need the warehouse — unavailable offline.</div>
         {:else}
           <div class="empty">No similar games computed.</div>
         {/if}
