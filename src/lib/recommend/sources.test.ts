@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { surpriseFrom, drawFrom, withoutIds, type Hit, type Lists } from './sources';
+import { surpriseFrom, drawFrom, withoutIds, onlyTen, type Hit, type Lists } from './sources';
 
 const hits = (...ids: number[]): Hit[] => ids.map((id, i) => ({ id, similarity: 1 - i / 100 }));
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -47,5 +47,19 @@ describe('drawFrom', () => {
 
 	it('returns nothing from an empty list', () => {
 		expect(drawFrom([], new Set()).hit).toBeNull();
+	});
+});
+
+describe('onlyTen', () => {
+	it('holds the count at 10 while the warehouse answers and the vectors are out', () => {
+		expect(onlyTen('warehouse', false)).toBe(true);
+	});
+
+	it('lets go once the vectors are in, even with the warehouse answer still showing', () => {
+		expect(onlyTen('warehouse', true)).toBe(false);
+	});
+
+	it('never limits an answer ranked in the browser', () => {
+		expect(onlyTen('local', true)).toBe(false);
 	});
 });
