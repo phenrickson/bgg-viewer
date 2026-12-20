@@ -85,6 +85,8 @@ let nameById = new Map<number, string>();
 
 async function doInit(): Promise<void> {
 	status = 'loading';
+	error = null;
+	let worker: Worker | null = null;
 	// What the landing page's "about N seconds" is built from. Measured here rather than
 	// asked of the server: this is the wait the USER experiences — build, transfer, wasm
 	// instantiate, insert and index, all of it — and no server-side number covers that.
@@ -95,7 +97,7 @@ async function doInit(): Promise<void> {
 			mvp: { mainModule: wasmMvp, mainWorker: mvpWorker },
 			eh: { mainModule: wasmEh, mainWorker: ehWorker }
 		});
-		const worker = new Worker(bundle.mainWorker!);
+		worker = new Worker(bundle.mainWorker!);
 		const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
 		await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
 		conn = await db.connect();
@@ -131,6 +133,10 @@ async function doInit(): Promise<void> {
 		// upgrade over the initials placeholder, not something any interaction blocks on.
 		void loadThumbnails();
 	} catch (e) {
+		// Forget this load and shut its database down, so the next call starts a clean one.
+		initPromise = null;
+		conn = null;
+		worker?.terminate();
 		error = e instanceof Error ? e.message : String(e);
 		status = 'error';
 	}
@@ -155,7 +161,8 @@ async function loadThumbnails(): Promise<void> {
 	}
 }
 
-/** Idempotent — first call loads the catalog; later calls await the same load. */
+/** First call loads the catalog; later calls await the same load. After a failure, the next
+ *  call tries again. */
 export function initCatalog(): Promise<void> {
 	return (initPromise ??= doInit());
 }
