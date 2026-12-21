@@ -1,7 +1,7 @@
 # Top games by year: design
 
 **Date:** 2026-12-21
-**Status:** Approved by Phil, 2026-12-21 (plan: `docs/superpowers/plans/2026-12-21-top-games-by-year.md`)
+**Status:** Built in #125. Approved by Phil, 2026-12-21 (plan: `docs/superpowers/plans/2026-12-21-top-games-by-year.md`)
 **Branch:** `feat/top-games-by-year`
 **Mockup:** https://claude.ai/artifact/ErLFYV6fZoL9ABwuL468VG (private to Phil)
 
@@ -77,7 +77,7 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
   Winners. Its size follows the tile's own width, large by default and small on the
   name's line when the tile is narrow; Winners' years are always large.
   The name can be left off the tile while staying its label. Its art frame also becomes adjustable (4:3 stays the default), because ten across
-  needs a square one. Existing uses don't change.
+  needs a square one. Existing uses don't change. On a phone, Winners' years shrink to fit.
 - **`GameHero`: a `bare` prop.** No border or padding of its own, so it can sit inside the
   details panel. The panel's contents are then the ones Recommend shows for the chosen game: a
   line of facts, designers, tags. The mockup shows the same facts as labelled numbers; the hero's
@@ -103,7 +103,8 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
   `+layout.svelte` has a note listing a timeline as a future *tool*; its own rule says Games is
   for ways into the catalog, which this is. The note gets corrected.
 - The view and year live in the URL (`?view=timeline&year=1997`), so a link or a refresh keeps
-  them. The year carries between views.
+  them. The year carries into Timeline from Winners and Year by year. In Winners the year in the
+  URL is the one that's open, so switching to Winners starts with everything closed.
 - In Year by year, clicking a year opens it in Timeline, which is how you reach its top 25.
 
 ## Approaches considered
