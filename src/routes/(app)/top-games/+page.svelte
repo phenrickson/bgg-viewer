@@ -9,8 +9,6 @@
    *
    * One query answers all three. The question (view, year, how many) lives in the URL; which
    * game is open doesn't, and closes when the question changes.
-   *
-   * Copy is PLACEHOLDER — Phil writes the final strings.
    */
   import { tick, untrack } from 'svelte';
   import { page } from '$app/stores';
@@ -37,7 +35,6 @@
   import TileGrid from './TileGrid.svelte';
   import YearStrip from './YearStrip.svelte';
 
-  // PLACEHOLDER copy (Phil): the view names.
   const VIEW_OPTIONS: { value: View; label: string }[] = [
     { value: 'winners', label: 'Winners' },
     { value: 'years', label: 'Year by year' },
@@ -165,7 +162,6 @@
   <div class="page" bind:this={body}>
     <div class="top rise-in" bind:this={top}>
       <div>
-        <!-- PLACEHOLDER copy (Phil) -->
         <h1>Top games by year</h1>
         <p class="lede">The highest geek ratings from each year.</p>
       </div>
