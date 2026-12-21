@@ -54,8 +54,9 @@
    *
    * Tools is the second menu, and the split between the two is the rule for what goes where:
    * Games is the catalog — ways into the set of games — and Tools is things you do WITH games
-   * or a set of them. The map is the first; recommend, compare and a timeline are planned, and
-   * each gets a row when it ships, never before. The map is a tool even though it reads the
+   * or a set of them. The map is the first; Recommend and Lineage followed, and a
+   * planned tool gets a row when it ships, never before. (Top games by year is a timeline, but a
+   * way into the catalog, so it's under Games.) The map is a tool even though it reads the
    * same `Scope` as Explore: Explore's "Map" link is the seam there, as "see all N" is here.
    * PLACEHOLDER(Phil): reword to taste.
    */
@@ -63,6 +64,7 @@
   const onExplore = $derived(path.startsWith('/games'));
   const onDiscover = $derived(path.startsWith('/discover'));
   const onWhatsNew = $derived(path.startsWith('/whats-new'));
+  const onTopGames = $derived(path === '/top-games');
   const onAdmin = $derived(path.startsWith('/admin'));
   const onAbout = $derived(path.startsWith('/about'));
   /**
@@ -70,7 +72,7 @@
    * and reads its own menu row as current only when that dial is actually on `upcoming`.
    */
   const onUpcoming = $derived(onExplore && $page.url.searchParams.get('u') === 'upcoming');
-  const inGames = $derived(onExplore || onDiscover || onWhatsNew);
+  const inGames = $derived(onExplore || onDiscover || onWhatsNew || onTopGames);
   const onMap = $derived(path === '/map' || path.startsWith('/map/'));
   const onRecommend = $derived(path === '/recommend' || path.startsWith('/recommend/'));
   // TEMPORARY (BGG.CON 2026): remove with the rest of the feature after the con.
@@ -188,6 +190,11 @@
                 <b>What's New</b>
                 <span>Games recently added to BGG</span>
               </a>
+              <!-- PLACEHOLDER copy (Phil) -->
+              <a href="/top-games" role="menuitem" class:on={onTopGames}>
+                <b>Top games by year</b>
+                <span>The highest-rated games of each year</span>
+              </a>
             </div>
           {/if}
         </div>
@@ -304,6 +311,7 @@
               <a href="/games" role="menuitem" class:on={onExplore && !onUpcoming}><b>Explore</b></a>
               <a href="/games?u=upcoming" role="menuitem" class:on={onUpcoming}><b>Upcoming</b></a>
               <a href="/whats-new" role="menuitem" class:on={onWhatsNew}><b>What's New</b></a>
+              <a href="/top-games" role="menuitem" class:on={onTopGames}><b>Top games by year</b></a>
               <span class="grp" aria-hidden="true">Tools</span>
               <a href="/recommend" role="menuitem" class:on={onRecommend}><b>Recommend</b></a>
               <a href="/map" role="menuitem" class:on={onMap}><b>Map</b></a>
