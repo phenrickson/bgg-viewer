@@ -1,7 +1,7 @@
 /**
- * Dev only (`just dev-lan`): stream one artifact out of the bucket, same-origin, for a browser
- * on another machine whose origin isn't on the bucket's CORS list. All the rules (flag,
- * sign-in, which names) live in `serveDevArtifact`; this only wires the bucket in.
+ * Dev only: stream one artifact out of the bucket, same-origin, so local dev needs no signed
+ * URL. All the rules (flag, sign-in, which names) live in `serveDevArtifact`; this only wires
+ * the bucket in.
  */
 import { Storage } from '@google-cloud/storage';
 import { env } from '$env/dynamic/private';

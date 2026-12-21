@@ -56,18 +56,13 @@ you'll need `REGISTRATION_CODE` (ask Phil) to create an account in `core.users`.
 project (ask Phil), then log in twice — the two commands produce different credentials:
 
 ```sh
-# ADC: BigQuery + GCS from the server, as the app's own service account
-gcloud auth application-default login \
-  --impersonate-service-account=bgg-viewer@bgg-data-warehouse.iam.gserviceaccount.com
-
-gcloud auth login   # your own account: identity tokens for the gated warehouse API
+gcloud auth application-default login   # ADC: BigQuery + GCS reads from the server
+gcloud auth login                       # identity tokens for the gated warehouse API
 ```
 
-Impersonation is deliberate, not optional polish. The catalog, thumbnails and coordinates
-are CI-built artifacts the *browser* downloads from a private bucket via a signed URL, and
-only a service account can sign one — plain user ADC can read GCS but cannot sign. It also
-means local dev runs with exactly the permissions production has. The impersonation needs
-**Service Account Token Creator** for your account on that service account (ask Phil).
+Don't add `--impersonate-service-account` to the first one. Every repo on your machine shares
+that login, and the viewer's service account can't read what `bgg-data-warehouse` and
+`bgg-predictive-models` need.
 
 What each part of the app needs:
 
@@ -83,21 +78,25 @@ game pages fail; without BigQuery the app boots and `/api/catalog` returns
 "Catalog failed to load". Check where you stand before starting:
 
 ```sh
-just doctor         # toolchain versions, .env keys, and a dry-run against each BigQuery table
+just doctor         # toolchain versions, .env keys, BigQuery tables and the prebuilt files
 ```
 
-**If GCS isn't working**, two things to check, in this order:
+**The prebuilt files.** The catalog, thumbnails, vectors and coordinates are built in CI and kept
+in a private bucket. Production hands the browser a signed URL for each, which a personal Google
+login can't create. Locally, `ARTIFACTS_VIA_SERVER=1` has the dev server download them and pass
+them on. `just setup` turns it on in a new `.env`; add it yourself to an older one. Local dev
+therefore doesn't exercise signing or the bucket's CORS list.
 
-1. **`[catalog] GCS path failed, falling back to BigQuery build`** (or `[thumbnails]`,
-   `[coordinates]`) in the server log means signing failed — almost always ADC set up
-   without `--impersonate-service-account`. The app still works: each artifact is rebuilt
-   from BigQuery and cached in-process, at the cost of a slow first load. Re-run the ADC
-   login above to fix it. `CATALOG_SOURCE=bigquery` skips the catalog's GCS attempt
-   entirely if you want the fallback on purpose.
-2. **The catalog "fails to load" but the server log is clean** and `/api/catalog` returns
-   200: the browser's fetch to `storage.googleapis.com` was blocked by CORS. The bucket's
-   allow-list names `http://localhost:5173` only, so the dev server must run on 5173 —
-   `just dev` does. Check the browser console, not the server.
+If they aren't loading, check in this order:
+
+1. **`GCS path failed, falling back to BigQuery build`** in the server log: the setting is off,
+   or your account can't read the bucket. `just doctor` says which. The app still works, but each
+   file is rebuilt from BigQuery, so the first load is slow. (`CATALOG_SOURCE=bigquery` does this
+   for the catalog on purpose.)
+2. **The catalog "fails to load" but the server log is clean**, with signed URLs in use (the
+   setting off and a service-account login): the browser's fetch to `storage.googleapis.com` was
+   blocked by CORS. The bucket allows `http://localhost:5173` only, so use the port `just dev`
+   uses, and check the browser console, not the server.
 
 **No GCP access at all?** If someone gives you a `.cache/catalog.arrow.gz` from a machine that
 has run online, `just dev-offline` serves the catalog from it with no network; game detail

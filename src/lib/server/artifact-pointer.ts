@@ -110,8 +110,8 @@ export function createArtifactPointer({ pointerName, label }: ArtifactPointerOpt
 	): Promise<SignedArtifact> {
 		const pointer = await getPointer(clock, read);
 		const expires = windowStart(clock()) + EXPIRY_MS;
-		// Dev only (`just dev-lan`): a same-origin URL the dev server answers itself, because
-		// another machine's origin isn't on the bucket's CORS list. See `dev-artifacts.ts`.
+		// Dev only: a same-origin URL the dev server answers itself, because a personal Google
+		// login can't sign one. See `dev-artifacts.ts`.
 		const url = viaServer() ? devArtifactUrl(pointer.name) : await sign(pointer.name, expires);
 
 		/**
