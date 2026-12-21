@@ -190,7 +190,6 @@
                 <b>What's New</b>
                 <span>Games recently added to BGG</span>
               </a>
-              <!-- PLACEHOLDER copy (Phil) -->
               <a href="/top-games" role="menuitem" class:on={onTopGames}>
                 <b>Best Of</b>
                 <span>The top games of each year, back to 1980</span>
