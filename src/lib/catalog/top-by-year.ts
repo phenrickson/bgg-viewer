@@ -63,7 +63,7 @@ export function toTopGame(row: Record<string, unknown>): TopGame {
     max_players: num(row.max_players),
     min_playtime: num(row.min_playtime),
     max_playtime: num(row.max_playtime),
-    best_player_counts: list<number | bigint>(row.best_player_counts).map(Number),
+    best_player_counts: list<number | bigint>(row.best_player_counts).map(Number).sort((a, b) => a - b),
     designers: list<string>(row.designers),
     mechanics: list<string>(row.mechanics),
     thumbnail: (row.thumbnail as string | null) ?? null

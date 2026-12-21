@@ -20,6 +20,10 @@ describe('toTopGame', () => {
     expect(g.rank).toBe(1);
     expect(g.best_player_counts).toEqual([4]);
   });
+  it('puts the best player counts in order', () => {
+    const g = toTopGame({ game_id: 1, name: 'x', year_published: 1997, rank: 1, geek_rating: 7, best_player_counts: Int32Array.of(10, 5, 4) });
+    expect(g.best_player_counts).toEqual([4, 5, 10]);
+  });
   it('reads missing fields as null or empty', () => {
     const g = toTopGame({ game_id: 1, name: 'x', year_published: 1980, rank: 1, geek_rating: 6 });
     expect(g).toMatchObject({ min_players: null, average_weight: null, thumbnail: null, designers: [], mechanics: [] });

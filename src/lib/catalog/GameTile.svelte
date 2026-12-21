@@ -322,6 +322,9 @@
       line-height: 1;
       color: inherit;
     }
+    .alone .lead {
+      font-size: 1.15rem;
+    }
   }
 
   /* Compact: smaller name. */

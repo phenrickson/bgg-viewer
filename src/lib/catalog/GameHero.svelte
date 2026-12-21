@@ -123,6 +123,11 @@
     border: none;
     background: none;
   }
+  /* The panel's padding is around it already: tuck the × into the corner. */
+  .bare .close {
+    top: -0.25rem;
+    right: -0.25rem;
+  }
   .compact .row {
     gap: var(--space-md);
   }
