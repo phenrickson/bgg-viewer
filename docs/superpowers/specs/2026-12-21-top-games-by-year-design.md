@@ -23,9 +23,11 @@ One page, three views on one switch:
 Clicking a game opens its details under it. While something is open, everything else on the
 page steps back.
 
-Lists read left to right with the rank large. Ten across, five when the page narrows. On a phone
-the lists show the cover and rank only, and the name is in the details; Timeline is two across
-and keeps the name.
+Lists read left to right. Ten across, the rank is small and starts the name's line, so the name
+keeps the tile's width; stacking a large number above the name was tried and looked bad. Where
+tiles are bigger (Timeline, and lists once the page narrows to five across) the rank is large,
+beside the name. On a phone the lists show the cover and rank only, and the name is in the
+details; Timeline is two across and keeps the name.
 
 ## Layout
 
@@ -37,7 +39,8 @@ them doesn't shift anything:
 - Their heading: `--text-display`, the subtitle tight under it, left-aligned, starting at the same
   height.
 - The spacing tokens, and the document scrolls. No inner scroll area.
-- Year and decade labels sit above their row, not beside it, so ten covers get the full width.
+- Year and decade labels sit in a narrow column to the left of their row, and move above it on a
+  narrow screen.
 - The switches sit on the heading's line and wrap under it when there isn't room.
 
 At this width the year strip doesn't quite fit, so it scrolls sideways and keeps the picked year
@@ -70,8 +73,8 @@ in view.
 
 ### Extended
 
-- **`GameTile`: a `lead` prop.** A large value ahead of the name: the rank in a list, the year in
-  Winners. Its art frame also becomes adjustable (4:3 stays the default), because ten across
+- **`GameTile`: a `lead` prop.** A value ahead of the name: the rank in a list, the year in
+  Winners. Small on the name's line in a `compact` tile, large otherwise and for Winners' years. Its art frame also becomes adjustable (4:3 stays the default), because ten across
   needs a square one. Existing uses don't change.
 - **`GameHero`: a `bare` prop.** No border or padding of its own, so it can sit inside the
   details panel. The panel's contents are then the ones Recommend shows for the chosen game: a
