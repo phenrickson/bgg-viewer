@@ -17,6 +17,13 @@
    * (Recommend: a tile opens its "why"; `expanded` marks the open one). `actions` (small icon buttons, each with its label as a
    * tooltip) sit outside the links, in the foot. `marker` is a badge on the art's top-left
    * ("On your shelf"), after `rank` (its place in a ranked list) when there is one. `facts` should be short (an icon and a number), so they hold one line.
+   *
+   * `lead` puts a value ahead of the name: a rank in a list, a year on a wall of winners. Its
+   * size follows the tile's own width: large beside the name, small on the name's own line where
+   * large would crowd it out, and large by itself where a name wouldn't fit at all. `hideName`
+   * leaves the name off at every width; it stays the tooltip and the accessible name.
+   *
+   * The art's frame can be changed from outside with `--tile-art` (an aspect ratio).
    */
   import type { Snippet } from 'svelte';
   import * as Card from '$lib/components/ui/card';
@@ -37,6 +44,10 @@
     marker = '',
     /** Its place in a ranked list: a badge on the art's corner, ahead of the marker. */
     rank = null,
+    /** A value ahead of the name: a rank, a year. */
+    lead = null,
+    /** With `lead`: leave the name off the tile. */
+    hideName = false,
     /** The game's facts under the name: short, one line. */
     facts,
     /** Icon buttons at the foot. */
@@ -55,6 +66,8 @@
     compact?: boolean;
     marker?: string;
     rank?: number | null;
+    lead?: string | number | null;
+    hideName?: boolean;
     facts?: Snippet;
     actions?: Snippet;
     /** Makes the art and name buttons that call this, instead of links to `href`. */
@@ -104,16 +117,20 @@
     {/if}
   </Card.Content>
 
-  <Card.Content>
+  <Card.Content class={lead != null ? 'led' : undefined}>
     <svelte:element
       this={onopen ? 'button' : 'a'}
       class="nm"
+      class:with-lead={lead != null}
+      class:alone={lead != null && hideName}
       href={onopen ? undefined : href}
       type={onopen ? 'button' : undefined}
       role={onopen ? 'button' : undefined}
       onclick={onopen}
       aria-expanded={onopen ? !!expanded : undefined}
-      title={name}>{name}{#if year}<span class="yr">{year}</span>{/if}</svelte:element
+      aria-label={lead != null ? `${lead}: ${name}` : undefined}
+      title={name}
+      >{#if lead != null}<span class="lead">{lead}</span>{#if !hideName}{' '}<span class="t">{name}{#if year}<span class="yr">{year}</span>{/if}</span>{/if}{:else}{name}{#if year}<span class="yr">{year}</span>{/if}{/if}</svelte:element
     >
   </Card.Content>
 
@@ -153,7 +170,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: var(--tile-art, 4 / 3);
     min-width: 0;
   }
   .art img {
@@ -238,6 +255,76 @@
     font-size: 0.8rem;
     font-weight: 400;
     color: var(--muted-foreground);
+  }
+
+  /* ── A value ahead of the name ─────────────────────────────────────────────────────────── */
+  /* Measured on the tile, so the lead fits the tile it's on, whatever the screen. */
+  :global(.tile .led) {
+    container-type: inline-size;
+  }
+  .lead {
+    flex: none;
+    font-size: 1.5rem;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Room for both: large, beside a name of up to two lines. */
+  .nm.with-lead {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  .with-lead .t {
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+  }
+  /* Narrower: small, on the name's own line, so the name keeps the tile's width. The space
+     between them is a real one, so a long first word wraps whole instead of splitting. */
+  @container (max-width: 7.49rem) {
+    .nm.with-lead:not(.alone) {
+      display: -webkit-box;
+      font-size: 0.75rem;
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+    .with-lead:not(.alone) .t {
+      display: inline;
+    }
+    .with-lead:not(.alone) .lead {
+      margin-right: 0.1em;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: inherit;
+      letter-spacing: 0;
+      color: var(--muted-foreground);
+    }
+  }
+  /* Too narrow for a name (a phone's list of five across): the value alone. */
+  @container (max-width: 4.74rem) {
+    .nm.with-lead:not(.alone) {
+      display: flex;
+      justify-content: center;
+    }
+    .with-lead:not(.alone) .t {
+      display: none;
+    }
+    .with-lead:not(.alone) .lead {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 750;
+      line-height: 1;
+      color: inherit;
+    }
+    .alone .lead {
+      font-size: 1.15rem;
+    }
   }
 
   /* Compact: smaller name. */

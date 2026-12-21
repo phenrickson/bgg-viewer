@@ -15,19 +15,18 @@ inside those repos is tracked there, not here.
    visitors directly (spec: `docs/superpowers/specs/2026-12-18-game-data-serving-design.md`).
    The viewer's part shipped in #118. Next is the warehouse's part: copy game pages to
    Firestore and have its API read them there. Sign-up itself comes after.
-2. **Top games by year.** Small and visual, and the data is already in the catalog.
-3. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
+2. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
    show a set of games once, then use it for both.
-4. **What's hot.** Start from BGG's own hot list, which the warehouse now saves every day. It
+3. **What's hot.** Start from BGG's own hot list, which the warehouse now saves every day. It
    needs a couple of weeks of lists before there is movement to report.
-5. **The game tray, then compare games.** Compare is the first thing the tray can do. The tray
+4. **The game tray, then compare games.** Compare is the first thing the tray can do. The tray
    should also cover getting from the map back to Explore.
-6. **Game nights.** Builds on the tray, and adds saving things to an account. Saved queries is a
+5. **Game nights.** Builds on the tray, and adds saving things to an account. Saved queries is a
    small step after that.
-7. **User predictions.** The viewer side can be sketched any time; the build waits on the
+6. **User predictions.** The viewer side can be sketched any time; the build waits on the
    modelling rework.
-8. **A home page for signed-in users.** By now there is enough to put on it.
-9. **Pages anyone can see.** The point where we might start telling people about the site.
+7. **A home page for signed-in users.** By now there is enough to put on it.
+8. **Pages anyone can see.** The point where we might start telling people about the site.
 
 Fit in anywhere: About the data, live game of the day, comparing collections. Waiting on
 something: the guided map tour (the embedding refit) and upcoming games (a clearer idea).
@@ -64,8 +63,6 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   games rising in user ratings or jumping in geek rating, from our own downloads. *Warehouse:
   the list is saved daily in `raw.hot_games`, since December 2026. Earlier lists can't be
   recovered, and nothing passes the data to the viewer yet.*
-- **Top games by year.** One simple, highly visual page for the top games of each year by geek
-  rating, over time. Possible today through Explore's filters, a year at a time.
 - **User predictions.** Bring a user's collection model into the site, instead of separate
   Quarto reports. Start by sketching what it looks like here. *Predictive-models: needs rework
   of the collection pipeline, probably with a different type of model. Today models are trained
@@ -97,6 +94,10 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   sign-in screen. Top games by year and what's hot are good candidates to open up, and could be
   prebuilt like the landing page to keep visits cheap.
 
+- **Pages that grow with the screen.** Discover, Recommend and What's New stop at 64rem, so a
+  large window is mostly empty on either side. Recommend's tiles suffer most. Top games by year
+  uses the wide layout and could be the model.
+
 ## Done
 
 Move things here when they ship, with a link to the PR.
@@ -107,3 +108,5 @@ Move things here when they ship, with a link to the PR.
   review.
 - **Catalog load retries** (#119). If the catalog fails to load, the next page that needs it,
   or "Try again", starts a fresh load instead of staying broken until a reload.
+- **Top games by year** (#125). Each year's top games by geek rating, from 1980 on: every year's
+  winner, a top ten per year, and a timeline with one year at a time. "Best Of" in the Games menu.
