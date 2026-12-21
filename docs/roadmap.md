@@ -101,3 +101,5 @@ Move things here when they ship, with a link to the PR.
   years and ratings from the catalog, and similarity data downloads only when a page needs
   it, not at sign-in. The viewer's part of the game data design under sign-up and the cost
   review.
+- **Catalog load retries** (#119). If the catalog fails to load, the next page that needs it,
+  or "Try again", starts a fresh load instead of staying broken until a reload.
