@@ -23,6 +23,14 @@ export interface Lists {
 	sicko: Hit[];
 }
 
+/** Where an answer came from: ranked in the browser, or the warehouse's stored lists. */
+export type ListsSource = 'local' | 'warehouse';
+
+/** The warehouse stores 10 per list, so more can't be had until the vectors are in. */
+export function onlyTen(source: ListsSource, vectorsIn: boolean): boolean {
+	return source === 'warehouse' && !vectorsIn;
+}
+
 export type SectionKey = keyof Lists;
 
 export interface Section {

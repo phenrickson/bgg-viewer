@@ -1,7 +1,7 @@
 /**
  * A lean, DuckDB-free reader for the thumbnails artifact — for pages that want a handful of
- * `game_id → thumbnail` lookups (the game detail page's "Similar games" list) without paying
- * for the full catalog + DuckDB-WASM engine just to answer that. `apache-arrow` parses the
+ * `game_id → thumbnail` lookups (the game detail page's "Similar games" list) without waiting
+ * for the full catalog + DuckDB-WASM engine to load first. `apache-arrow` parses the
  * same Arrow IPC bytes `/api/thumbnails` already serves; no `conn.insertArrowFromIPCStream`,
  * no `catalog`/`thumbnails` tables, no WASM engine — just a plain JS Map.
  */
