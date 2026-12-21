@@ -23,28 +23,27 @@ One page, three views on one switch:
 Clicking a game opens its details under it. While something is open, everything else on the
 page steps back.
 
-Lists read left to right. Ten across, the rank is small and starts the name's line, so the name
-keeps the tile's width; stacking a large number above the name was tried and looked bad. Where
-tiles are bigger (Timeline, and lists once the page narrows to five across) the rank is large,
-beside the name. On a phone the lists show the cover and rank only, and the name is in the
+Lists read left to right. Where tiles have room (Timeline, ten across on a
+large screen, five across on a narrow one) the rank is large, beside the name. Ten across in a
+mid-width window, it's small and starts the name's line, so the name keeps the tile's width;
+stacking a large number above the name was tried and looked bad. On a phone the lists show the cover and rank only, and the name is in the
 details; Timeline is two across and keeps the name.
 
 ## Layout
 
-The page uses the frame that Discover, Recommend, What's New and About share, so moving between
-them doesn't shift anything:
-
-- `Container size="list"`, inside the shell's own padding. Not `wide`, which is for Explore and
-  the map, where a filter rail sits beside the content.
-- Their heading: `--text-display`, the subtitle tight under it, left-aligned, starting at the same
+- `Container size="wide"`, the width of the nav bar, Explore and the map, inside the shell's own
+  padding. Discover and Recommend use `list` (64rem), which is meant for rows of text; for a page
+  of covers it cut names short and left half of a large screen empty.
+- The page responds to its own width with container queries: covers and labels grow with it, lists
+  go from ten across to five, Timeline from five to two.
+- The same heading as Discover and Recommend: `--text-display`, the subtitle tight under it, left-aligned, starting at the same
   height.
 - The spacing tokens, and the document scrolls. No inner scroll area.
 - Year and decade labels sit in a narrow column to the left of their row, and move above it on a
   narrow screen.
 - The switches sit on the heading's line and wrap under it when there isn't room.
 
-At this width the year strip doesn't quite fit, so it scrolls sideways and keeps the picked year
-in view.
+When the year strip doesn't fit, it scrolls sideways and keeps the picked year in view.
 
 ## Rules for the data
 
@@ -62,7 +61,7 @@ in view.
 
 | Part of the page | Existing piece |
 | --- | --- |
-| Page width, vertical spacing | `Container` (`list`), `Stack` |
+| Page width, vertical spacing | `Container` (`wide`), `Stack` |
 | View switch, Top 10 / Top 25 | `SegmentedControl` (`md`) |
 | The strip of years | One `SegmentedControl` (`sm`) per decade, in a row that scrolls when it doesn't fit |
 | Previous / next year | `Button` (`outline`, `icon-sm`) |
@@ -74,7 +73,8 @@ in view.
 ### Extended
 
 - **`GameTile`: a `lead` prop.** A value ahead of the name: the rank in a list, the year in
-  Winners. Small on the name's line in a `compact` tile, large otherwise and for Winners' years. Its art frame also becomes adjustable (4:3 stays the default), because ten across
+  Winners. Its size follows the tile's own width, large by default and small on the
+  name's line when the tile is narrow; Winners' years are always large. Its art frame also becomes adjustable (4:3 stays the default), because ten across
   needs a square one. Existing uses don't change.
 - **`GameHero`: a `bare` prop.** No border or padding of its own, so it can sit inside the
   details panel. The panel's contents are then the ones Recommend shows for the chosen game: a
@@ -120,6 +120,8 @@ in view.
 - Dragging along the strip and arrow-key stepping, which the mockup has. They're extras.
 - Opening the page to signed-out visitors. Keeping the data behind one function leaves room for it.
 - Filters, sorting, or years before 1980.
+- The 64rem width of Discover, Recommend and What's New, which don't grow with the screen either.
+  Recommend shows tiles and has the same problem this page had. That's its own piece of work.
 
 ## Placeholders for Phil
 
