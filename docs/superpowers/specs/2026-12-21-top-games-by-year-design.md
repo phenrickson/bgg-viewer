@@ -1,7 +1,7 @@
 # Top games by year: design
 
 **Date:** 2026-12-21
-**Status:** Awaiting Phil's approval
+**Status:** Approved by Phil, 2026-12-21 (plan: `docs/superpowers/plans/2026-12-21-top-games-by-year.md`)
 **Branch:** `feat/top-games-by-year`
 **Mockup:** https://claude.ai/artifact/ErLFYV6fZoL9ABwuL468VG (private to Phil)
 
