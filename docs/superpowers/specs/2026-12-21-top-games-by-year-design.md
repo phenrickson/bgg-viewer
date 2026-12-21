@@ -126,11 +126,6 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
 - The 64rem width of Discover, Recommend and What's New, which don't grow with the screen either.
   Recommend shows tiles and has the same problem this page had. That's its own piece of work.
 
-## Placeholders for Phil
-
-The heading, the line under it, the menu row's description, and the three view names if they
-change.
-
 ## Done when
 
 - The unit tests and `just verify` pass.
