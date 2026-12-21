@@ -55,7 +55,7 @@
    * Tools is the second menu, and the split between the two is the rule for what goes where:
    * Games is the catalog — ways into the set of games — and Tools is things you do WITH games
    * or a set of them. The map is the first; Recommend and Lineage followed, and a
-   * planned tool gets a row when it ships, never before. (Top games by year is a timeline, but a
+   * planned tool gets a row when it ships, never before. (Best Of is a timeline, but a
    * way into the catalog, so it's under Games.) The map is a tool even though it reads the
    * same `Scope` as Explore: Explore's "Map" link is the seam there, as "see all N" is here.
    * PLACEHOLDER(Phil): reword to taste.
@@ -192,8 +192,8 @@
               </a>
               <!-- PLACEHOLDER copy (Phil) -->
               <a href="/top-games" role="menuitem" class:on={onTopGames}>
-                <b>Top games by year</b>
-                <span>The highest-rated games of each year</span>
+                <b>Best Of</b>
+                <span>The top games of each year, back to 1980</span>
               </a>
             </div>
           {/if}
@@ -311,7 +311,7 @@
               <a href="/games" role="menuitem" class:on={onExplore && !onUpcoming}><b>Explore</b></a>
               <a href="/games?u=upcoming" role="menuitem" class:on={onUpcoming}><b>Upcoming</b></a>
               <a href="/whats-new" role="menuitem" class:on={onWhatsNew}><b>What's New</b></a>
-              <a href="/top-games" role="menuitem" class:on={onTopGames}><b>Top games by year</b></a>
+              <a href="/top-games" role="menuitem" class:on={onTopGames}><b>Best Of</b></a>
               <span class="grp" aria-hidden="true">Tools</span>
               <a href="/recommend" role="menuitem" class:on={onRecommend}><b>Recommend</b></a>
               <a href="/map" role="menuitem" class:on={onMap}><b>Map</b></a>

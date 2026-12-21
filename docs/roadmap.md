@@ -109,4 +109,4 @@ Move things here when they ship, with a link to the PR.
 - **Catalog load retries** (#119). If the catalog fails to load, the next page that needs it,
   or "Try again", starts a fresh load instead of staying broken until a reload.
 - **Top games by year** (#125). Each year's top games by geek rating, from 1980 on: every year's
-  winner, a top ten per year, and a timeline with one year at a time. In the Games menu.
+  winner, a top ten per year, and a timeline with one year at a time. "Best Of" in the Games menu.

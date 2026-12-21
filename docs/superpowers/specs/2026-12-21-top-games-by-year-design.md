@@ -99,7 +99,7 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
 
 ## Getting around
 
-- The page is `/top-games`, signed-in only, in the **Games** menu on desktop and mobile.
+- The page is `/top-games`, signed-in only, "Best Of" in the **Games** menu on desktop and mobile.
   `+layout.svelte` has a note listing a timeline as a future *tool*; its own rule says Games is
   for ways into the catalog, which this is. The note gets corrected.
 - The view and year live in the URL (`?view=timeline&year=1997`), so a link or a refresh keeps
