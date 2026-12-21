@@ -10,7 +10,11 @@ inside those repos is tracked there, not here.
 ## Up next
 
 1. **Real sign-up and the cost review.** Get it working and available now, without advertising
-   it. Do the cost review first, since it may change how sign-up and later features are built.
+   it. The cost review came first and changed how game data reaches the site: sets come from
+   files, single games come from Firestore, and BigQuery prepares both without answering
+   visitors directly (spec: `docs/superpowers/specs/2026-12-18-game-data-serving-design.md`).
+   The viewer's part shipped in #118. Next is the warehouse's part: copy game pages to
+   Firestore and have its API read them there. Sign-up itself comes after.
 2. **Top games by year.** Small and visual, and the data is already in the catalog.
 3. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
    show a set of games once, then use it for both.
@@ -32,7 +36,9 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
 
 - **Designer, artist and publisher pages.** A profile for a person or company, like a game
   has: their games and what characterises them. Today their names only link to a filtered
-  Explore. *Warehouse: possibly, if the catalog's credits aren't enough.*
+  Explore. *Warehouse: the core rebuild (bgg-data-warehouse PR #194, held back until the new
+  models are ready) gives designers, artists and publishers stable IDs, so their pages can
+  link by ID rather than name. Possibly more, if the catalog's credits aren't enough.*
 - **Guided map tour.** Scroll through how the map works and what it shows. A draft exists at
   `/dev/map/story`; it needs final copy and a public home. *Predictive-models: map
   coordinates and neighbours, so a refit of the embedding may change what the tour says.*
@@ -52,9 +58,10 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
 - **What's hot.** A weekly report of the games that are changing: rising in user ratings,
   picking up steam, jumping the most in geek rating. *Warehouse: every fetch of a game's
   ratings is already kept, so the history exists, but how often a game is fetched depends on
-  its age: weekly for upcoming games and those from this year or the last two, every 2 to 12
-  months for older ones. Weekly movement works for new games today; a surge in an older game
-  would show up late.*
+  its publication year and rating count: weekly or every two weeks for new, upcoming and
+  popular games, down to yearly for old games with few ratings. Weekly movement works for new
+  and popular games; a surge in an older, little-rated game would show up late. BGG's own
+  hot list is also collected daily now (`raw.hot_games`).*
 - **Top games by year.** One simple, highly visual page for the top games of each year by geek
   rating, over time. Possible today through Explore's filters, a year at a time.
 - **User predictions.** Bring a user's collection model into the site, instead of separate
@@ -89,3 +96,8 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
 ## Done
 
 Move things here when they ship, with a link to the PR.
+
+- **Similar games from the catalog** (#118). A game page takes its similar games' names,
+  years and ratings from the catalog, and similarity data downloads only when a page needs
+  it, not at sign-in. The viewer's part of the game data design under sign-up and the cost
+  review.
