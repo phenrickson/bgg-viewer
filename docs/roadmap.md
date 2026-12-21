@@ -18,8 +18,8 @@ inside those repos is tracked there, not here.
 2. **Top games by year.** Small and visual, and the data is already in the catalog.
 3. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
    show a set of games once, then use it for both.
-4. **What's hot.** Start with newer games, which are fetched weekly. First check how far back
-   the ratings history goes.
+4. **What's hot.** Start from BGG's own hot list, which the warehouse now saves every day. It
+   needs a couple of weeks of lists before there is movement to report.
 5. **The game tray, then compare games.** Compare is the first thing the tray can do. The tray
    should also cover getting from the map back to Explore.
 6. **Game nights.** Builds on the tray, and adds saving things to an account. Saved queries is a
@@ -36,9 +36,10 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
 
 - **Designer, artist and publisher pages.** A profile for a person or company, like a game
   has: their games and what characterises them. Today their names only link to a filtered
-  Explore. *Warehouse: the core rebuild (bgg-data-warehouse PR #194, held back until the new
-  models are ready) gives designers, artists and publishers stable IDs, so their pages can
-  link by ID rather than name. Possibly more, if the catalog's credits aren't enough.*
+  Explore. Build them by ID, since names change. *Warehouse: the IDs are already in its `core`
+  tables, so this can start any time. The core rebuild (bgg-data-warehouse PR #194, held back
+  until the new models are ready) adds them to `games_features`, which the catalog is built
+  from, and keeps names current.*
 - **Guided map tour.** Scroll through how the map works and what it shows. A draft exists at
   `/dev/map/story`; it needs final copy and a public home. *Predictive-models: map
   coordinates and neighbours, so a refit of the embedding may change what the tour says.*
@@ -47,7 +48,10 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
 - **From the map back to Explore.** Select games on the map and open them in Explore. The
   other direction exists: Explore's Map link opens your current set on the map.
 - **Saved queries.** Name a set and come back to it. Explore's filters already live in the
-  URL, so a link works today; there is nowhere to keep one.
+  URL, so a link works today; there is nowhere to keep one. Save designers, artists,
+  publishers and families by ID: the URL holds their names, and a renamed one would match
+  nothing. *Warehouse: the core rebuild (PR #194) updates a few hundred of those names at once,
+  which can also break links people already have.*
 - **Comparing collections.** What two people both own, and how alike their shelves are.
   *Warehouse: synced collections.*
 - **Upcoming games.** Do more with predictions for games that aren't out yet. Open: what
@@ -55,19 +59,19 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   predictions.*
 - **Live game of the day.** Signed-in users get a daily pick from the full catalog, instead
   of the fixed set built with the site.
-- **What's hot.** A weekly report of the games that are changing: rising in user ratings,
-  picking up steam, jumping the most in geek rating. *Warehouse: every fetch of a game's
-  ratings is already kept, so the history exists, but how often a game is fetched depends on
-  its publication year and rating count: weekly or every two weeks for new, upcoming and
-  popular games, down to yearly for old games with few ratings. Weekly movement works for new
-  and popular games; a surge in an older, little-rated game would show up late. BGG's own
-  hot list is also collected daily now (`raw.hot_games`).*
+- **What's hot.** A weekly report built on BGG's hot list, its top 50 trending games: what's
+  new on it, what climbed or fell, and how long each game has stayed. Possible later addition:
+  games rising in user ratings or jumping in geek rating, from our own downloads. *Warehouse:
+  the list is saved daily in `raw.hot_games`, since December 2026. Earlier lists can't be
+  recovered, and nothing passes the data to the viewer yet.*
 - **Top games by year.** One simple, highly visual page for the top games of each year by geek
   rating, over time. Possible today through Explore's filters, a year at a time.
 - **User predictions.** Bring a user's collection model into the site, instead of separate
   Quarto reports. Start by sketching what it looks like here. *Predictive-models: needs rework
   of the collection pipeline, probably with a different type of model. Today models are trained
-  for a short list of users in its config. Warehouse: already has a table of user predictions.*
+  for a short list of users in its config. Warehouse: already has a table of user predictions.
+  The core rebuild branch can also build the data as it stood on a past date, back to June
+  2025, which may help the rework.*
 - **Real sign-up.** Sign up, receive a code by email, and have a verified login, replacing the
   one shared registration code. Planning includes working out what a sudden influx of users
   would cost on the current architecture, and what breaks first. *Users live in the shared
