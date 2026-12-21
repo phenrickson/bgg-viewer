@@ -27,6 +27,22 @@ Lists read left to right with the rank large. Ten across, five when the page nar
 the lists show the cover and rank only, and the name is in the details; Timeline is two across
 and keeps the name.
 
+## Layout
+
+The page uses the frame that Discover, Recommend, What's New and About share, so moving between
+them doesn't shift anything:
+
+- `Container size="list"`, inside the shell's own padding. Not `wide`, which is for Explore and
+  the map, where a filter rail sits beside the content.
+- Their heading: `--text-display`, the subtitle tight under it, left-aligned, starting at the same
+  height.
+- The spacing tokens, and the document scrolls. No inner scroll area.
+- Year and decade labels sit above their row, not beside it, so ten covers get the full width.
+- The switches sit on the heading's line and wrap under it when there isn't room.
+
+At this width the year strip doesn't quite fit, so it scrolls sideways and keeps the picked year
+in view.
+
 ## Rules for the data
 
 - Years run from 1980 to the current year. Before 1980 most games sit near the geek rating's
@@ -43,7 +59,7 @@ and keeps the name.
 
 | Part of the page | Existing piece |
 | --- | --- |
-| Page width, vertical spacing | `Container` (`wide`), `Stack` |
+| Page width, vertical spacing | `Container` (`list`), `Stack` |
 | View switch, Top 10 / Top 25 | `SegmentedControl` (`md`) |
 | The strip of years | One `SegmentedControl` (`sm`) per decade, in a row that scrolls when it doesn't fit |
 | Previous / next year | `Button` (`outline`, `icon-sm`) |
