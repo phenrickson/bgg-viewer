@@ -9,7 +9,8 @@
    *
    * `onclose` adds a × in the corner, for a hero that sits over other content and can be
    * dismissed. `compact` is the small size: ~128px art and a heading-size name (Recommend's
-   * chosen game).
+   * chosen game). `bare` drops the border, background and padding, for a hero inside a panel
+   * that has its own.
    *
    * The art is usually BGG's thumbnail (~200px on its long side), so it sits on the left at
    * its own size and the space goes to the text beside it. Stacks only when the hero itself
@@ -25,7 +26,8 @@
     actions,
     children,
     onclose,
-    compact = false
+    compact = false,
+    bare = false
   }: {
     href: string;
     name: string;
@@ -36,10 +38,11 @@
     children?: Snippet;
     onclose?: () => void;
     compact?: boolean;
+    bare?: boolean;
   } = $props();
 </script>
 
-<section class="hero" class:compact aria-label={name}>
+<section class="hero" class:compact class:bare aria-label={name}>
   {#if onclose}
     <button type="button" class="close" aria-label="Close" onclick={onclose}>×</button>
   {/if}
@@ -114,6 +117,11 @@
   }
   .compact {
     padding: var(--space-md);
+  }
+  .hero.bare {
+    padding: 0;
+    border: none;
+    background: none;
   }
   .compact .row {
     gap: var(--space-md);

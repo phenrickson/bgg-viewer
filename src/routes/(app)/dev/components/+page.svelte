@@ -24,6 +24,8 @@
     initCatalog();
   });
   $effect(() => {
+    // Box art loads after the catalog: read the games again once it's in.
+    catalog.thumbnailsReady;
     if (catalog.status !== 'ready') return;
     const cols = `c.game_id AS id, c.name, c.year_published AS year, c.average_rating AS rating, t.thumbnail AS thumb`;
     query<G>(
@@ -117,6 +119,15 @@
           <GameTile compact href="/games/{g.id}" name={g.name} year={g.year} thumbnail={g.thumb} />
         {/each}
       </AutoGrid>
+      <p class="note">With a lead: large beside the name, small on its line, alone. Then the name left off.</p>
+      {#each [12, 6.5, 5] as w (w)}
+        <div class="leads" style="--w: {w}rem">
+          {#each games as g, i (g.id)}<GameTile lead={i + 7} href="/games/{g.id}" name={g.name} thumbnail={g.thumb} />{/each}
+        </div>
+      {/each}
+      <div class="leads" style="--w: 6.5rem">
+        {#each games as g (g.id)}<GameTile lead={g.year} hideName href="/games/{g.id}" name={g.name} thumbnail={g.thumb} />{/each}
+      </div>
     </section>
 
     <section>
@@ -145,6 +156,10 @@
         <GameHero href="/games/{g.id}" name={g.name} image={g.thumb}>
           {#snippet meta()}{#if g.year}<span>{g.year}</span>{/if}{/snippet}
           {#snippet actions()}<Button>Another one</Button>{/snippet}
+        </GameHero>
+        <p class="note">Bare and compact, for inside a panel.</p>
+        <GameHero href="/games/{g.id}" name={g.name} image={g.thumb} compact bare>
+          {#snippet meta()}{#if g.year}<span>{g.year}</span>{/if}{/snippet}
         </GameHero>
       {/if}
     </section>
@@ -179,5 +194,11 @@
   .row { display: flex; align-items: center; gap: var(--space-md); }
   .lbl { width: 4.5rem; font-size: 0.75rem; color: var(--muted-foreground); }
   .note { font-size: 0.8rem; color: var(--muted-foreground); margin: var(--space-sm) 0; }
+  /* Tiles at a set width, padded as Top games by year's lists are. */
+  .leads {
+    display: grid; grid-template-columns: repeat(auto-fill, var(--w)); gap: var(--space-sm);
+    margin-bottom: var(--space-sm); --tile-art: 1;
+  }
+  .leads > :global(.tile) { --card-spacing: 0.4rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 </style>
