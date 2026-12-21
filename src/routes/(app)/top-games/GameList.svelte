@@ -96,7 +96,7 @@
 <TileGrid {size} {label}>
   {#each games as g (g.game_id)}
     {@const open = openId === g.game_id}
-    <div class="opens" data-open={open || undefined} data-dim={(dim && !open) || undefined} bind:this={cells[g.game_id]}>
+    <div class="opens" data-game={g.game_id} data-open={open || undefined} data-dim={(dim && !open) || undefined} bind:this={cells[g.game_id]}>
       {#if size === 'large'}
         <GameTile lead={g.rank} href="/games/{g.game_id}" name={g.name} thumbnail={g.thumbnail} onopen={() => onopen(g.game_id)} expanded={open}>
           {#snippet facts()}{@render factsOf(g)}{/snippet}

@@ -102,20 +102,47 @@
 
   // --- What's open ---------------------------------------------------------------------------
   let openId = $state<number | null>(null);
-  const toggleGame = (id: number) => (openId = openId === id ? null : id);
-  const toggleYear = (year: number) => ask({ year: question.year === year ? null : year });
+  function toggleGame(id: number) {
+    hold(`[data-game="${id}"]`);
+    openId = openId === id ? null : id;
+  }
+  function toggleYear(year: number) {
+    hold(`[data-year="${year}"]`);
+    return ask({ year: question.year === year ? null : year });
+  }
   $effect(() => {
     // Another view, year or depth closes the game.
     $page.url.search;
     openId = null;
   });
 
-  let wall = $state<HTMLElement | null>(null);
+  /**
+   * Opening something closes what was open, and a tall panel vanishing above it would carry the
+   * tile you just clicked up off the screen. So the tile is measured at the click, and once the
+   * page has changed the scroll makes up the difference after. (`OpenPanel` then scrolls its panel into view.)
+   */
+  let body = $state<HTMLElement | null>(null);
+  let held: { cell: Element; top: number } | null = null;
+  function hold(selector: string) {
+    const cell = body?.querySelector(selector);
+    held = cell ? { cell, top: cell.getBoundingClientRect().top } : null;
+  }
+  $effect(() => {
+    openId;
+    question.year;
+    if (held?.cell.isConnected) {
+      const moved = held.cell.getBoundingClientRect().top - held.top;
+      const scroller = body?.closest('.content');
+      if (moved && scroller) scroller.scrollTop += moved;
+    }
+    held = null;
+  });
+
   /** Closed from inside the panel: the keyboard goes back to the year it was about. */
   async function closeYear(year: number) {
     await toggleYear(year);
     await tick();
-    wall?.querySelector<HTMLElement>(`[data-year="${year}"] [aria-expanded]`)?.focus();
+    body?.querySelector<HTMLElement>(`[data-year="${year}"] [aria-expanded]`)?.focus();
   }
 
   // A view starts at its top. (The app shell scrolls, not the window, so a year link far down
@@ -135,7 +162,7 @@
 <svelte:head><title>Top games by year · Boardgame-Viz</title></svelte:head>
 
 <Container size="wide">
-  <div class="page">
+  <div class="page" bind:this={body}>
     <div class="top rise-in" bind:this={top}>
       <div>
         <!-- PLACEHOLDER copy (Phil) -->
@@ -155,7 +182,7 @@
     {:else if !years.length}
       <p class="msg">Warming the catalog…</p>
     {:else if question.view === 'winners'}
-      <div class="rows" bind:this={wall}>
+      <div class="rows">
         {#each decades as d, i (d.decade)}
           <section class="labelled rise-in" style="--rise-i: {i + 1}">
             <h2>{d.decade}s</h2>
@@ -211,7 +238,9 @@
 
 <style>
   /* The page measures itself: labels sit beside their row, or above it when it's narrow. */
-  .page { container-type: inline-size; padding-bottom: var(--space-xl); }
+  .page {
+    container-type: inline-size; padding-bottom: var(--space-xl);
+  }
 
   /* Space above the heading, as Discover and Recommend have, so the pages start at one height. */
   .top {

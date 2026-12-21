@@ -25,13 +25,23 @@
   const at = $derived(all.indexOf(year));
 
   let strip = $state<HTMLElement | null>(null);
-  $effect(() => {
-    year;
+  function centre() {
     const on = strip?.querySelector('[aria-pressed="true"]');
     if (!strip || !on) return;
     const a = on.getBoundingClientRect();
     const s = strip.getBoundingClientRect();
     strip.scrollLeft += a.left + a.width / 2 - (s.left + s.width / 2);
+  }
+  $effect(() => {
+    year;
+    centre();
+  });
+  // And when the strip changes width: a phone turned round, a window resized.
+  $effect(() => {
+    if (!strip) return;
+    const ro = new ResizeObserver(centre);
+    ro.observe(strip);
+    return () => ro.disconnect();
   });
 </script>
 

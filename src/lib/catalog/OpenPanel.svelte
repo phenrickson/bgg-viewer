@@ -14,7 +14,7 @@
    * the cell back while something else is open. The page says which cells are dimmed, one by
    * one, so a list inside an open panel doesn't inherit it.
    */
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import { slide } from 'svelte/transition';
 
   let { children }: { children: Snippet } = $props();
@@ -63,7 +63,9 @@
    * cell it's about leaves the top of the screen. A panel too tall for both stops with its cell
    * at the top and runs on below. Never scrolls up. (The panel follows its cell.)
    */
-  function reveal(body: EventTarget & HTMLElement) {
+  async function reveal(body: EventTarget & HTMLElement) {
+    // With no slide this runs mid-update: let the page settle first.
+    await tick();
     const panel = body.closest<HTMLElement>('.open-panel');
     const cell = panel?.previousElementSibling;
     if (!panel || !cell) return;
