@@ -60,10 +60,7 @@ for (const table of [...CATALOG_TABLES, ...ACCOUNT_TABLES]) {
 		if (!optional) failed = true;
 		if (/Could not load the default credentials|Unable to detect|does not exist, or it is not a file|ENOENT/i.test(msg)) {
 			// Credentials are absent, not table-specific — report once and stop retrying.
-			warn(
-				'no ADC found — run `gcloud auth application-default login ' +
-					'--impersonate-service-account=bgg-viewer@bgg-data-warehouse.iam.gserviceaccount.com`'
-			);
+			warn('no ADC found — run `gcloud auth application-default login`');
 			noCreds = true;
 		} else if (/Permission denied|Access Denied|403/i.test(msg)) {
 			warn(`${table} — no read access${optional}`);
@@ -77,6 +74,28 @@ for (const table of [...CATALOG_TABLES, ...ACCOUNT_TABLES]) {
 }
 if (failed) {
 	console.log('    The catalog fails to load until this resolves; the rest of the app still runs.');
+}
+
+// The catalog, thumbnails, vectors and coordinates are prebuilt files in a private bucket.
+// Locally the dev server passes them through, which needs read access and the setting on.
+console.log('\nprebuilt files');
+if (noCreds) {
+	warn('not checked — no ADC (see above)');
+} else {
+	const bucket = value('CATALOG_BUCKET') || `${project}-bgg-viewer-artifacts`;
+	try {
+		const { Storage } = await import('@google-cloud/storage');
+		await new Storage({ projectId: project }).bucket(bucket).file('catalog-current.json').download();
+		ok(`${bucket} readable`);
+	} catch (err) {
+		warn(`${bucket} — can't read it: ${String(err?.message ?? err).split('\n')[0]}`);
+	}
+}
+// Same values as `artifactsViaServer()` in src/lib/server/dev-artifacts.ts.
+if (['1', 'true', 'yes', 'on'].includes(value('ARTIFACTS_VIA_SERVER').toLowerCase())) {
+	ok('ARTIFACTS_VIA_SERVER on — the dev server passes them to the browser');
+} else {
+	warn('ARTIFACTS_VIA_SERVER off — add ARTIFACTS_VIA_SERVER=1 to .env, or first loads are slow');
 }
 
 // Game detail pages call the gated warehouse API with a token from `gcloud auth login`
