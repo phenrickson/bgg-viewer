@@ -21,7 +21,8 @@ can check, not a vague intention.
    shape (`columns.ts`), tests, `docs/`, and any `.github/workflows/` or Cloud Run/IAM.
 
 3. **Sequence the work.** Break it into ordered steps, each an independent PR,
-   smallest-safe-change first. Call out dependencies and stacked-branch order.
+   smallest-safe-change first. Call out dependencies and stacked-branch order. Each
+   feature PR includes its documentation and roadmap updates (see `CLAUDE.md`).
 
 4. **Surface risks and unknowns.** What could break or is irreversible — artifact
    schema/column changes (the client and BigQuery SELECT are driven by one
