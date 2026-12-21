@@ -1,7 +1,7 @@
 # Loading the prebuilt files in local dev: design
 
 **Date:** 2026-12-21
-**Status:** Awaiting Phil's approval
+**Status:** Built in #89. Approved by Phil, 2026-12-21 (plan: `docs/superpowers/plans/2026-12-21-local-artifact-serving.md`)
 **Branch:** `docs/gcs-impersonation-setup` (PR #89)
 
 ## Why
@@ -51,6 +51,8 @@ All three repos share one application-default login.
   and the setting is on. Like the rest of the script, it warns and never fails.
 - **Comments** in `dev-artifacts.ts`, `artifact-pointer.ts` and the `/api/dev/artifact` route that
   say this is only for `just dev-lan`.
+- **Two signing tests** stop reading the local `.env`, which would otherwise turn signing off in
+  them and fail four tests.
 - **PR #89**: new title and description.
 
 `just dev-lan` keeps setting the flag itself, so it works with an older `.env`. The roadmap
