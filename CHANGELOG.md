@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.0](https://github.com/phenrickson/bgg-viewer/compare/bgg-viewer-v0.0.40...bgg-viewer-v0.1.0) (2026-12-21)
+
+
+### Features
+
+* **game:** read similar games from the catalog and load similarity on demand ([#118](https://github.com/phenrickson/bgg-viewer/issues/118)) ([19b9b44](https://github.com/phenrickson/bgg-viewer/commit/19b9b4458e06c21fd64b75fb428480322a16bf3a))
+
+
+### Bug Fixes
+
+* **catalog:** try again after a failed load ([#119](https://github.com/phenrickson/bgg-viewer/issues/119)) ([91f8540](https://github.com/phenrickson/bgg-viewer/commit/91f8540befcfc762d3ecea14c0c9bf45ff5bb168))
+
 ## [0.0.40](https://github.com/phenrickson/bgg-viewer/compare/bgg-viewer-v0.0.39...bgg-viewer-v0.0.40) (2026-11-18)
 
 
