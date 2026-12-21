@@ -14,8 +14,9 @@ filters, one year at a time.
 
 One page, three views on one switch:
 
-- **Winners** (the default). Each year's #1 as a cover, a row per decade. Clicking a year opens
-  its top 25 under that row.
+- **Winners** (the default). Each year's #1 as a cover with its year, a row per decade. No name on
+  the tile: the cover says it, and most were cut off. It's in the tooltip and the accessible label.
+  Clicking a year opens its top 25 under that row.
 - **Year by year.** A row per year, newest first, with its top ten.
 - **Timeline.** A strip of years; the picked year's top 10 or 25 below, with complexity, players
   and play time on each game.
@@ -23,11 +24,11 @@ One page, three views on one switch:
 Clicking a game opens its details under it. While something is open, everything else on the
 page steps back.
 
-Lists read left to right. Where tiles have room (Timeline, ten across on a
-large screen, five across on a narrow one) the rank is large, beside the name. Ten across in a
-mid-width window, it's small and starts the name's line, so the name keeps the tile's width;
-stacking a large number above the name was tried and looked bad. On a phone the lists show the cover and rank only, and the name is in the
-details; Timeline is two across and keeps the name.
+Lists read left to right. Where tiles have room (Timeline, ten across on a large screen, five
+across on a narrow one) the rank is large, beside the name. Ten across in a mid-width window,
+it's small and starts the name's line, so the name keeps the tile's width; stacking a large
+number above the name was tried and looked bad. On a phone the lists show the cover and rank
+only, and the name is in the details; Timeline is two across and keeps the name.
 
 ## Layout
 
@@ -36,8 +37,8 @@ details; Timeline is two across and keeps the name.
   of covers it cut names short and left half of a large screen empty.
 - The page responds to its own width with container queries: covers and labels grow with it, lists
   go from ten across to five, Timeline from five to two.
-- The same heading as Discover and Recommend: `--text-display`, the subtitle tight under it, left-aligned, starting at the same
-  height.
+- The same heading as Discover and Recommend: `--text-display`, the subtitle tight under
+  it, left-aligned, starting at the same height.
 - The spacing tokens, and the document scrolls. No inner scroll area.
 - Year and decade labels sit in a narrow column to the left of their row, and move above it on a
   narrow screen.
@@ -74,7 +75,8 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
 
 - **`GameTile`: a `lead` prop.** A value ahead of the name: the rank in a list, the year in
   Winners. Its size follows the tile's own width, large by default and small on the
-  name's line when the tile is narrow; Winners' years are always large. Its art frame also becomes adjustable (4:3 stays the default), because ten across
+  name's line when the tile is narrow; Winners' years are always large.
+  The name can be left off the tile while staying its label. Its art frame also becomes adjustable (4:3 stays the default), because ten across
   needs a square one. Existing uses don't change.
 - **`GameHero`: a `bare` prop.** No border or padding of its own, so it can sit inside the
   details panel. The panel's contents are then the ones Recommend shows for the chosen game: a
