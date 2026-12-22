@@ -21,9 +21,12 @@
    * `lead` puts a value ahead of the name: a rank in a list, a year on a wall of winners. Its
    * size follows the tile's own width: large beside the name, small on the name's own line where
    * large would crowd it out, and large by itself where a name wouldn't fit at all. `hideName`
-   * leaves the name off at every width; it stays the tooltip and the accessible name.
+   * leaves the name off at every width (it stays the tooltip and the accessible name), and the
+   * value is then a label under the cover, one size at every width.
    *
-   * The art's frame can be changed from outside with `--tile-art` (an aspect ratio).
+   * The art's frame can be changed from outside with `--tile-art` (an aspect ratio), and capped
+   * with `--tile-art-max` (a height) where a wide tile would frame the cover in empty space. It
+   * holds that shape whatever the cover's, so the names under a row of tiles start on one line.
    */
   import type { Snippet } from 'svelte';
   import * as Card from '$lib/components/ui/card';
@@ -130,7 +133,9 @@
       aria-expanded={onopen ? !!expanded : undefined}
       aria-label={lead != null ? `${lead}: ${name}` : undefined}
       title={name}
-      >{#if lead != null}<span class="lead">{lead}</span>{#if !hideName}{' '}<span class="t">{name}{#if year}<span class="yr">{year}</span>{/if}</span>{/if}{:else}{name}{#if year}<span class="yr">{year}</span>{/if}{/if}</svelte:element
+      ><span class="txt"
+        >{#if lead != null}<span class="lead">{lead}</span>{#if !hideName}{' '}<span class="t">{name}{#if year}<span class="yr">{year}</span>{/if}</span>{/if}{:else}{name}{#if year}<span class="yr">{year}</span>{/if}{/if}</span
+      ></svelte:element
     >
   </Card.Content>
 
@@ -166,19 +171,29 @@
     cursor: pointer;
     width: 100%;
   }
+  /* The frame's height comes from its ratio alone: the cover is out of flow, so it can never
+     stretch the frame. (In flow, a tall cover did in Safari, which won't resolve the cover's
+     `max-height: 100%` against a ratio-made height, and the names under it went out of line.) */
   .art {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
+    display: block;
     aspect-ratio: var(--tile-art, 4 / 3);
+    max-height: var(--tile-art-max, none);
     min-width: 0;
   }
-  .art img {
+  /* Centred in the frame at its own shape, never past its size. */
+  .art img,
+  .ph {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     max-width: 100%;
     max-height: 100%;
+    border-radius: 4px;
+  }
+  .art img {
     width: auto;
     height: auto;
-    border-radius: 4px;
     display: block;
   }
   .ph {
@@ -187,7 +202,6 @@
     justify-content: center;
     height: 100%;
     aspect-ratio: 3 / 4;
-    border-radius: 4px;
     background: var(--muted);
     color: var(--muted-foreground);
     font-size: 1.1rem;
@@ -217,13 +231,11 @@
     justify-content: flex-end;
     gap: 0.25rem;
   }
-  /* The name, capped at two lines (the full name on hover). */
+  /* The name's link or button: what it says and how it looks. How it's laid out and capped is
+     `.txt`, inside it, because Safari's line clamp misplaces its "…" on a button, marking whole
+     names as cut off. */
   .nm {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
+    display: block;
     color: inherit;
     text-decoration: none;
     font-size: 0.95rem;
@@ -238,6 +250,14 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
     border-radius: 2px;
+  }
+  /* The name, capped at two lines (the full name on hover). */
+  .txt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
   /* One line of short facts. */
   .facts {
@@ -270,8 +290,12 @@
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
   }
+  /* By itself (a year on a wall of winners): a label under the cover, not a headline. */
+  .alone .lead {
+    font-size: 1.15rem;
+  }
   /* Room for both: large, beside a name of up to two lines. */
-  .nm.with-lead {
+  .with-lead .txt {
     display: flex;
     align-items: baseline;
     gap: 0.45rem;
@@ -289,10 +313,12 @@
      between them is a real one, so a long first word wraps whole instead of splitting. */
   @container (max-width: 7.49rem) {
     .nm.with-lead:not(.alone) {
-      display: -webkit-box;
       font-size: 0.75rem;
       font-weight: 600;
       overflow-wrap: break-word;
+    }
+    .with-lead:not(.alone) .txt {
+      display: -webkit-box;
     }
     .with-lead:not(.alone) .t {
       display: inline;
@@ -308,7 +334,7 @@
   }
   /* Too narrow for a name (a phone's list of five across): the value alone. */
   @container (max-width: 4.74rem) {
-    .nm.with-lead:not(.alone) {
+    .with-lead:not(.alone) .txt {
       display: flex;
       justify-content: center;
     }
@@ -321,9 +347,6 @@
       font-weight: 750;
       line-height: 1;
       color: inherit;
-    }
-    .alone .lead {
-      font-size: 1.15rem;
     }
   }
 

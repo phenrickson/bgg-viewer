@@ -224,8 +224,10 @@
       <div class="rise-in" style="--rise-i: 1">
         <Stack gap="md">
           <YearStrip {decades} year={picked.year} onpick={(year) => ask({ year }, true)} />
-          <h2 class="now" aria-live="polite">{picked.year}</h2>
-          <GameList games={picked.games.slice(0, question.count)} size="large" label="Top games of {picked.year}" {openId} dim={openId != null} onopen={toggleGame} />
+          {@const shown = picked.games.slice(0, question.count)}
+          <!-- The strip already marks the year: the heading says what the list is. -->
+          <h2 class="now" aria-live="polite">{picked.year} <span class="what">Top {shown.length} by geek rating</span></h2>
+          <GameList games={shown} size="large" label="Top games of {picked.year}" {openId} dim={openId != null} onopen={toggleGame} />
         </Stack>
       </div>
     {/if}
@@ -276,6 +278,10 @@
   .now {
     margin: 0; font-size: 2.25rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1;
     font-variant-numeric: tabular-nums;
+  }
+  .now .what {
+    margin-left: 0.4rem; font-size: 1.1rem; font-weight: 500; letter-spacing: -0.01em;
+    color: var(--muted-foreground);
   }
   .msg { padding: var(--space-xl) 0; text-align: center; color: var(--muted-foreground); font-size: 0.88rem; }
 </style>

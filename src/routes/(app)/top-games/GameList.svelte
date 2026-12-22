@@ -82,7 +82,7 @@
   <!-- Two lines: how good and how heavy, then who and how long. -->
   <div class="lines">
     <div class="line">
-      <b title="Geek rating"><span class="sr-only">Geek rating</span>{g.geek_rating.toFixed(2)}</b>
+      <b title="Geek rating"><span class="bl" aria-hidden="true">geek</span><span class="sr-only">Geek rating</span>{g.geek_rating.toFixed(2)}</b>
       <ComplexityBadge weight={g.average_weight} />
     </div>
     <div class="line">
@@ -110,6 +110,11 @@
 
 <style>
   b { color: var(--foreground); font-weight: 650; font-variant-numeric: tabular-nums; }
+  /* What the number is, labelled as Recommend labels its badges ("sim", "rating"). */
+  .bl {
+    margin-right: 0.25rem; font-size: 0.58rem; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted-foreground);
+  }
   .lines { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.35rem; min-height: 1.25rem; }
   .line .fact + .fact { margin-left: 0.25rem; }
