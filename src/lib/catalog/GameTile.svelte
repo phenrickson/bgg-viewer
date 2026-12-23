@@ -196,7 +196,12 @@
     height: auto;
     display: block;
   }
+  /* A cover-shaped card the frame's height: only one side is pinned, so its width can come
+     from nothing but its ratio (both pinned, an older Safari stretches it across the frame). */
   .ph {
+    inset: 0 auto auto 50%;
+    margin: 0;
+    translate: -50% 0;
     display: flex;
     align-items: center;
     justify-content: center;

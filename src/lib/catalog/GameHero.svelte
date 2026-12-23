@@ -14,7 +14,9 @@
    *
    * The art is usually BGG's thumbnail (~200px on its long side), so it sits on the left at
    * its own size and the space goes to the text beside it. Stacks only when the hero itself
-   * is too narrow for both (a container query, not the viewport).
+   * is too narrow for both (a container query, not the viewport). With no `image` there's no
+   * art and the text takes the width: for a game with no art, or a panel opened from a tile
+   * that already shows it.
    */
   import type { Snippet } from 'svelte';
 
@@ -47,9 +49,9 @@
     <button type="button" class="close" aria-label="Close" onclick={onclose}>×</button>
   {/if}
   <div class="row">
-    <a class="art" {href} tabindex="-1" aria-hidden="true">
-      {#if image}<img src={image} alt="" decoding="async" />{/if}
-    </a>
+    {#if image}
+      <a class="art" {href} tabindex="-1" aria-hidden="true"><img src={image} alt="" decoding="async" /></a>
+    {/if}
     <div class="body">
       <h2><a {href}>{name}</a></h2>
       {#if meta}<div class="meta">{@render meta()}</div>{/if}

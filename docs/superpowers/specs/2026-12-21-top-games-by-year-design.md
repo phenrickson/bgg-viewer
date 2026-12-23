@@ -83,7 +83,8 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
   needs a square one. Existing uses don't change.
 - **`GameHero`: a `bare` prop.** No border or padding of its own, so it can sit inside the
   details panel. The panel's contents are then the ones Recommend shows for the chosen game: a
-  line of facts, designers, tags. The mockup shows the same facts as labelled numbers; the hero's
+  line of facts, designers, tags. Not the cover: the panel opens from the tile that shows it
+  (`GameHero` leaves the art out when given no `image`). The mockup shows the same facts as labelled numbers; the hero's
   line replaces that. Geek rating is added to it, since it's what the page ranks by.
 
 ### Moved out of Recommend

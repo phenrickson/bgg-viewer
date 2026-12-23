@@ -51,7 +51,8 @@
 
 {#snippet details(g: TopGame)}
   <OpenPanel>
-    <GameHero href="/games/{g.game_id}" name={g.name} image={g.thumbnail} compact bare onclose={() => close(g.game_id)}>
+    <!-- No art: the panel opens from the tile right above it, which shows the cover. -->
+    <GameHero href="/games/{g.game_id}" name={g.name} compact bare onclose={() => close(g.game_id)}>
       {#snippet meta()}
         <span>Geek rating <b>{g.geek_rating.toFixed(2)}</b></span>
         {#if g.average_rating}<SimBadges rating={g.average_rating} />{/if}
