@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// Not the developer's own .env: ARTIFACTS_VIA_SERVER is on there, which skips signing.
+vi.mock('$env/dynamic/private', () => ({ env: {} }));
 import { getCatalogPointer, getSignedCatalog, _resetPointerCache } from './gcs';
 
 const POINTER = {

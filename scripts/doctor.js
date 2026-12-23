@@ -76,6 +76,28 @@ if (failed) {
 	console.log('    The catalog fails to load until this resolves; the rest of the app still runs.');
 }
 
+// The catalog, thumbnails, vectors and coordinates are prebuilt files in a private bucket.
+// Locally the dev server passes them through, which needs read access and the setting on.
+console.log('\nprebuilt files');
+if (noCreds) {
+	warn('not checked — no ADC (see above)');
+} else {
+	const bucket = value('CATALOG_BUCKET') || `${project}-bgg-viewer-artifacts`;
+	try {
+		const { Storage } = await import('@google-cloud/storage');
+		await new Storage({ projectId: project }).bucket(bucket).file('catalog-current.json').download();
+		ok(`${bucket} readable`);
+	} catch (err) {
+		warn(`${bucket} — can't read it: ${String(err?.message ?? err).split('\n')[0]}`);
+	}
+}
+// Same values as `artifactsViaServer()` in src/lib/server/dev-artifacts.ts.
+if (['1', 'true', 'yes', 'on'].includes(value('ARTIFACTS_VIA_SERVER').toLowerCase())) {
+	ok('ARTIFACTS_VIA_SERVER on — the dev server passes them to the browser');
+} else {
+	warn('ARTIFACTS_VIA_SERVER off — add ARTIFACTS_VIA_SERVER=1 to .env, or first loads are slow');
+}
+
 // Game detail pages call the gated warehouse API with a token from `gcloud auth login`
 // (a separate credential from ADC). Only worth checking when the URL is configured.
 console.log('\nwarehouse api');

@@ -6,6 +6,9 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 
+// Not the developer's own .env: ARTIFACTS_VIA_SERVER is on there, which skips signing.
+vi.mock('$env/dynamic/private', () => ({ env: {} }));
+
 /**
  * Mocked so the v2-signing test can exercise the module's own default signer rather than a
  * stand-in passed into it. Every other test here injects its seams and never reaches this.
