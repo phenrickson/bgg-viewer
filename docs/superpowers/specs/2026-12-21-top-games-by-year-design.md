@@ -18,8 +18,10 @@ One page, three views on one switch:
   the tile: the cover says it, and most were cut off. It's in the tooltip and the accessible label.
   Clicking a year opens its top 25 under that row.
 - **Year by year.** A row per year, newest first, with its top ten.
-- **Timeline.** A strip of years; the picked year's top 10 or 25 below, with complexity, players
-  and play time on each game.
+- **Timeline.** A strip of years; the picked year's top 10 or 25 below, with its geek rating
+  (labelled "geek"), complexity, players and play time on each game. The heading under the strip
+  says what the list is ("2017 Top 10 by geek rating"), and a cover's frame stops at the
+  thumbnail's 150px, so a wide tile doesn't hold its cover in empty space.
 
 Clicking a game opens its details under it. While something is open, everything else on the
 page steps back.
@@ -75,12 +77,14 @@ When the year strip doesn't fit, it scrolls sideways and keeps the picked year i
 
 - **`GameTile`: a `lead` prop.** A value ahead of the name: the rank in a list, the year in
   Winners. Its size follows the tile's own width, large by default and small on the
-  name's line when the tile is narrow; Winners' years are always large.
+  name's line when the tile is narrow. Winners' years are one size at every width, a label under
+  the cover (smaller than first built, in the fix that lined the covers up in Safari).
   The name can be left off the tile while staying its label. Its art frame also becomes adjustable (4:3 stays the default), because ten across
-  needs a square one. Existing uses don't change. On a phone, Winners' years shrink to fit.
+  needs a square one. Existing uses don't change.
 - **`GameHero`: a `bare` prop.** No border or padding of its own, so it can sit inside the
   details panel. The panel's contents are then the ones Recommend shows for the chosen game: a
-  line of facts, designers, tags. The mockup shows the same facts as labelled numbers; the hero's
+  line of facts, designers, tags. Not the cover: the panel opens from the tile that shows it
+  (`GameHero` leaves the art out when given no `image`). The mockup shows the same facts as labelled numbers; the hero's
   line replaces that. Geek rating is added to it, since it's what the page ranks by.
 
 ### Moved out of Recommend

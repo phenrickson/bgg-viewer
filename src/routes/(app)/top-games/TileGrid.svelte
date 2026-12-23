@@ -25,7 +25,10 @@
     gap: var(--grid-gap);
   }
   .small { --tile-art: 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .large { --tile-art: 4 / 3; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* BGG's thumbnails fit inside 200 × 150 and are never scaled up, so a frame taller than 150px
+     is only empty space between the cover and its name: the frame stops there. (In pixels, as
+     the thumbnails are.) */
+  .large { --tile-art: 4 / 3; --tile-art-max: 150px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Tight tiles, so ten covers across get the width. */
   .small > :global(.opens > .tile) { --card-spacing: 0.4rem; }
 
@@ -39,9 +42,5 @@
   }
   @container (min-width: 60rem) {
     .small { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  }
-  /* Box art is ~200px at most: past that a taller frame is only empty space. */
-  @container (min-width: 90rem) {
-    .large { --tile-art: 5 / 3; }
   }
 </style>
