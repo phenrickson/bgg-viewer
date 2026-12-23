@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/phenrickson/bgg-viewer/compare/bgg-viewer-v0.1.0...bgg-viewer-v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **top-games:** top games by year ([#125](https://github.com/phenrickson/bgg-viewer/issues/125)) ([39d69c9](https://github.com/phenrickson/bgg-viewer/commit/39d69c9cdee2b2d17b5e126eb8becdb2071e74be))
+
+
+### Bug Fixes
+
+* **top-games:** line tiles up in Safari and tighten Timeline ([#128](https://github.com/phenrickson/bgg-viewer/issues/128)) ([d0d3873](https://github.com/phenrickson/bgg-viewer/commit/d0d387399173c73cdb3804d1a153804dfb179bbb))
+
 ## [0.1.0](https://github.com/phenrickson/bgg-viewer/compare/bgg-viewer-v0.0.40...bgg-viewer-v0.1.0) (2026-12-21)
 
 
