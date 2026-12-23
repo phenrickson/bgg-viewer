@@ -1,0 +1,38 @@
+name: ci
+
+# Types and unit tests on every PR to main. Nothing else runs them: release-please only builds
+# on a release, and `just verify` is local.
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-test:
+    name: Check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.0.9 --activate
+          pnpm install --frozen-lockfile --ignore-scripts
+
+      # `pnpm check` runs `svelte-kit sync` itself, so skipping install scripts above is fine.
+      - name: Type check
+        run: pnpm check
+
+      - name: Unit tests
+        run: pnpm test
