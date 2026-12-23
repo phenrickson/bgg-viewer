@@ -2,14 +2,12 @@
  * Dev only: serve the four browser-loaded artifacts (catalog, thumbnails, vectors,
  * coordinates) through the dev server, instead of handing the browser a signed GCS URL.
  *
- * On by default locally (`.env.example`), because signing a URL takes a service account and a
- * personal Google login isn't one. Reading the bucket is all this needs.
- *
- * It is also what makes `just dev-lan` work. The bucket's CORS list allows
- * `http://localhost:5173`, not `http://<pc-ip>:5173`, so a browser on another machine is
- * refused the signed-URL fetch, and nothing reports it: GCS still answers 200. Serving the
- * bytes same-origin avoids CORS entirely, with no change to the production bucket or to the
- * client, which already follows whatever `url` the endpoint gives it.
+ * Why it exists: the artifacts bucket's CORS list allows `http://localhost:5173`, not
+ * `http://<pc-ip>:5173`. So the dev server bound to the LAN (`just dev-lan`) is reachable
+ * from another machine, but that machine's browser is refused the signed-URL fetch, and
+ * nothing reports it: GCS still answers 200. Serving the bytes same-origin avoids CORS
+ * entirely, with no change to the production bucket or to the client, which already
+ * follows whatever `url` the endpoint gives it.
  *
  * Dev-only by construction, like `offline.ts`: `dev` is compile-time, so a production build
  * can't turn this on, however ARTIFACTS_VIA_SERVER is set.

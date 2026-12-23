@@ -6,9 +6,6 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 
-// Not the developer's own .env: ARTIFACTS_VIA_SERVER is on there, which skips signing.
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-
 /**
  * Mocked so the v2-signing test can exercise the module's own default signer rather than a
  * stand-in passed into it. Every other test here injects its seams and never reaches this.
@@ -100,6 +97,13 @@ describe('per-instance isolation', () => {
 	});
 });
 
+/**
+ * Vitest loads .env and `dev` is true under it, so a developer with ARTIFACTS_VIA_SERVER=1
+ * set (`just dev-lan`) would get the same-origin dev URL instead of a signature. Tests about
+ * signing pin the flag off rather than depend on the developer's environment.
+ */
+const NOT_VIA_SERVER = () => false;
+
 describe('signing', () => {
 	/**
 	 * v2, not v4. A v4 URL embeds `X-Goog-Date`, so its string changes on every call and the
@@ -113,7 +117,14 @@ describe('signing', () => {
 		// signer, so injecting a stand-in would only test the stand-in. This drives the real
 		// code path against a mocked `@google-cloud/storage`.
 		const instance = createArtifactPointer({ pointerName: 'p.json', label: 'p' });
-		await instance.getSignedArtifact(() => Date.parse('2026-09-22T09:00:00.000Z'));
+		// `undefined` keeps the default signer and reader; `viaServer` is pinned off so a
+		// developer's .env (ARTIFACTS_VIA_SERVER=1, `just dev-lan`) can't skip signing.
+		await instance.getSignedArtifact(
+			() => Date.parse('2026-09-22T09:00:00.000Z'),
+			undefined,
+			undefined,
+			NOT_VIA_SERVER
+		);
 
 		expect(getSignedUrl).toHaveBeenCalledWith(
 			expect.objectContaining({ version: 'v2', action: 'read' })
@@ -131,7 +142,8 @@ describe('signing', () => {
 			const { url } = await instance.getSignedArtifact(
 				() => start + offset,
 				fakeSign,
-				readerFor('aaaaaaaaaaaaaaaa')
+				readerFor('aaaaaaaaaaaaaaaa'),
+				NOT_VIA_SERVER
 			);
 			urls.push(url);
 		}
@@ -146,11 +158,21 @@ describe('signing', () => {
 
 		instance.reset();
 		const last = (
-			await instance.getSignedArtifact(() => start + DAY - 1, fakeSign, readerFor('aaaaaaaaaaaaaaaa'))
+			await instance.getSignedArtifact(
+				() => start + DAY - 1,
+				fakeSign,
+				readerFor('aaaaaaaaaaaaaaaa'),
+				NOT_VIA_SERVER
+			)
 		).url;
 		instance.reset();
 		const first = (
-			await instance.getSignedArtifact(() => start + DAY, fakeSign, readerFor('aaaaaaaaaaaaaaaa'))
+			await instance.getSignedArtifact(
+				() => start + DAY,
+				fakeSign,
+				readerFor('aaaaaaaaaaaaaaaa'),
+				NOT_VIA_SERVER
+			)
 		).url;
 
 		expect(first).not.toBe(last);

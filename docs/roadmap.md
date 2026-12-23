@@ -110,3 +110,6 @@ Move things here when they ship, with a link to the PR.
   or "Try again", starts a fresh load instead of staying broken until a reload.
 - **Top games by year** (#125). Each year's top games by geek rating, from 1980 on: every year's
   winner, a top ten per year, and a timeline with one year at a time. "Best Of" in the Games menu.
+- **Tests on every PR** (#129). A `ci` workflow runs `pnpm check` and `pnpm test` on PRs to
+  main. The artifact signing tests no longer fail when `.env` sets `ARTIFACTS_VIA_SERVER=1`
+  (`just dev-lan`).
