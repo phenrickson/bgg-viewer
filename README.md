@@ -105,7 +105,8 @@ just verify     # types + tests + build — run before every PR
 just clean      # remove .svelte-kit and build
 ```
 
-The `ci` workflow runs `pnpm check` and `pnpm test` on every PR to main.
+The `ci` workflow runs `pnpm check` and `pnpm test` on every PR to main, except one that only
+changes docs (`docs/**` or Markdown files).
 
 ## Docs
 

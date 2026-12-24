@@ -5,6 +5,11 @@ name: ci
 on:
   pull_request:
     branches: [main]
+    # A PR that only changes docs skips this. Safe while main has no required checks: if this
+    # becomes one, a skipped run stays "pending" and blocks the merge.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 concurrency:
   group: ci-${{ github.head_ref }}
