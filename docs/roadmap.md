@@ -39,6 +39,14 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   tables, so this can start any time. The core rebuild (bgg-data-warehouse PR #194, held back
   until the new models are ready) adds them to `games_features`, which the catalog is built
   from, and keeps names current.*
+- **Original publishers.** Tell a game's original publisher from the companies that localise
+  it. Most "publishers" by game count are localisers (999 Games, Korea Boardgames, Hobby
+  Japan), so they crowd publisher pages and a designer's publisher list. The catalog can spot
+  localisers: they almost never publish a game alone, and share each game with five or more
+  others. It can't reliably pick each game's original (right for about half of those tried in
+  `/dev/design`). *Warehouse: nothing marks the original today. BGG's list of versions gives
+  each edition's publisher, year and language, and the earliest edition's publisher is the
+  original. The fetch only asks for `stats` now, so it would need to ask for versions too.*
 - **Guided map tour.** Scroll through how the map works and what it shows. A draft exists at
   `/dev/map/story`; it needs final copy and a public home. *Predictive-models: map
   coordinates and neighbours, so a refit of the embedding may change what the tour says.*
