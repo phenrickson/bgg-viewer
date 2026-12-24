@@ -823,6 +823,31 @@ Before calling a page done:
 - **Light AND dark:** toggle the theme and confirm both. Never ship one mode.
 - **Color accessibility:** chart/status colors follow the `style-rules` skill
   (no color-only encodings, colorblind-safe pairs, contrast).
+- **Safari (WebKit), not just Chrome:** layout bugs can show in one engine only. Both of
+  #128's did: Chrome was right, Safari wasn't. Check pages with art or clamped text in WebKit
+  too. Playwright's WebKit runs without Safari: `npx playwright install webkit`, then drive it
+  from a short script (install `playwright` in a scratch folder, not the repo).
+- **Measure alignment instead of eyeballing it:** for a row of tiles or cards, read each one's
+  `getBoundingClientRect()` (frame height, where the name starts) and check the spread is 0,
+  across engines, light and dark, and a few widths (e.g. 390 / 700 / 1100 / 1440). Numbers
+  catch drift a screenshot hides, and show which element is moving.
+
+### WebKit traps
+
+Two patterns that look right in Chrome and break in Safari:
+
+- **An in-flow image sized by `max-height: 100%` inside an `aspect-ratio` box.** WebKit won't
+  resolve the percentage against a height that comes from `aspect-ratio`, so a tall image draws
+  at full size and stretches the box. Take the image out of flow (`position: absolute; inset: 0;
+  margin: auto` in a `position: relative` frame), so the frame's height comes from its ratio
+  alone. Putting the ratio on the `<img>` itself with an explicit width is also safe.
+- **`-webkit-line-clamp` on a `<button>`.** WebKit puts the "…" on text that fits. Clamp a
+  `<span>` inside the button, and leave the button as the interactive box (hover, focus, aria).
+
+Reference: `$lib/catalog/GameTile.svelte` (`.art`, `.nm` / `.txt`).
+
+When a layout bug only shows in one engine, find the cause before fixing it: reproduce it, then
+change one thing at a time (swap the element, drop a property) until it goes away.
 
 ## Checklist — New Page
 
@@ -842,6 +867,6 @@ Before calling a page done:
 - [ ] No `onMount`/`mounted` guards for transitions
 - [ ] No `animate`/`animateDelay` props on Cards
 - [ ] Error boundaries around potentially failing sections
-- [ ] Verified: svelte-check clean, dev server visual check, light + dark both tested
+- [ ] Verified: svelte-check clean, dev server visual check, light + dark both tested, Safari (WebKit) checked
 
 > Worked reference: `references/example-page.svelte` + `references/example-page.server.ts` — a full page exercising load → KPIs → chart → table.
