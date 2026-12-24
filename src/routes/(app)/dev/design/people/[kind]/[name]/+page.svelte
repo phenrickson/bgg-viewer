@@ -26,7 +26,7 @@
   import ShelfOf from '../../../_lib/ShelfOf.svelte';
   import Summary from '../../../_lib/Summary.svelte';
   import Signature from '../../../_lib/Signature.svelte';
-  import { careerSql, partnersSql, similarPeopleSql, type PeopleCol, type SetSummary, type Trait } from '../../../_lib/profile';
+  import { careerSql, isLocaliserSql, partnersSql, similarPeopleSql, type PeopleCol, type SetSummary, type Trait } from '../../../_lib/profile';
   import { shelfSql, toShelfGame, type ShelfGame, type Shelf as Recipe } from '../../../_lib/shelves';
 
   $effect(() => {
@@ -93,6 +93,8 @@
   let partners = $state.raw<{ name: string; n: number }[]>([]);
   let partners2 = $state.raw<{ name: string; n: number }[]>([]);
   let similar = $state.raw<{ name: string; sim: number; n: number }[]>([]);
+  /** A publisher that mostly publishes other companies' games in its own language. */
+  let localiser = $state(false);
 
   /** Who they work with, by kind: a designer's co-designers and publishers; a publisher's designers and artists. */
   const partnerCols = $derived<[PeopleCol, string, PeopleCol, string]>(
@@ -118,10 +120,12 @@
       query(careerSql(c, n)),
       query<{ name: string; n: number }>(partnersSql(c, n, pc1)),
       query<{ name: string; n: number }>(partnersSql(c, n, pc2)),
-      query<{ name: string; sim: number; n: number }>(similarPeopleSql(c, n, kind === 'publisher' ? 20 : 10))
+      query<{ name: string; sim: number; n: number }>(similarPeopleSql(c, n, kind === 'publisher' ? 20 : 10)),
+      kind === 'publisher' ? query<{ n: number }>(isLocaliserSql(n)) : Promise.resolve([{ n: 0 }])
     ])
-      .then(([b, p, nw, up, car, pa, pa2, sim]) => {
+      .then(([b, p, nw, up, car, pa, pa2, sim, loc]) => {
         if (mine !== token) return;
+        localiser = Number(loc[0]?.n ?? 0) > 0;
         best = b.map(toShelfGame);
         popular = p.map(toShelfGame);
         newest = nw.map(toShelfGame);
@@ -177,7 +181,7 @@
 
 {#snippet hero()}
   <header class="hero">
-    <p class="kind">{K.label}</p>
+    <p class="kind">{K.label}{#if localiser}<span class="loc">Mostly localisations</span>{/if}</p>
     <h1>{name}</h1>
     <Summary {where} bind:summary size="lg">
       {#snippet lead(s)}<b>{s.n.toLocaleString()} rated {s.n === 1 ? 'game' : 'games'}</b>{/snippet}
@@ -323,6 +327,10 @@
   .page { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-xl); padding-bottom: var(--space-xl); }
   .hero { display: flex; flex-direction: column; gap: 0.5rem; padding-top: var(--space-sm); max-width: 60rem; }
   .kind { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }
+  .loc {
+    margin-left: 0.6rem; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--border);
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--muted-foreground);
+  }
   h1 { font-size: var(--text-display); font-weight: 750; letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
   .facts { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; font-size: 0.9rem; color: var(--muted-foreground); }
   .facts a { color: var(--foreground); font-weight: 600; text-decoration: none; }

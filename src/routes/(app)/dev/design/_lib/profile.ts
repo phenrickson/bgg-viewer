@@ -179,7 +179,7 @@ export function similarPeopleSql(col: PeopleCol, name: string, minGames = 6, lim
   mn AS (SELECT sqrt(SUM(x * x)) AS nrm FROM me)
 SELECT v.p AS name, (SUM(v.x * me.x) / (nm.nrm * mn.nrm))::DOUBLE AS sim, pc.n::INT AS n
 FROM v JOIN me USING (t) JOIN nm USING (p) JOIN pc USING (p) CROSS JOIN mn
-WHERE v.p <> '${me}' AND v.p NOT LIKE '(%'
+WHERE v.p <> '${me}' AND v.p NOT LIKE '(%'${col === 'publishers' ? ` AND v.p NOT IN (${LOCALISERS_SQL})` : ''}
 GROUP BY v.p, nm.nrm, mn.nrm, pc.n
 ORDER BY sim DESC
 LIMIT ${limit}`;
@@ -189,7 +189,7 @@ LIMIT ${limit}`;
 export function partnersSql(col: PeopleCol, name: string, other: PeopleCol, limit = 10): string {
   return `SELECT p AS name, COUNT(*)::INT AS n
 FROM (SELECT UNNEST(${other}) AS p FROM catalog WHERE ${BASE_WHERE} AND list_contains(${col}, '${esc(name)}'))
-WHERE p <> '${esc(name)}' AND p NOT LIKE '(%'
+WHERE p <> '${esc(name)}' AND p NOT LIKE '(%'${other === 'publishers' ? ` AND p NOT IN (${LOCALISERS_SQL})` : ''}
 GROUP BY p ORDER BY n DESC, p LIMIT ${limit}`;
 }
 
@@ -199,4 +199,20 @@ export function careerSql(col: PeopleCol, name: string): string {
 FROM catalog c LEFT JOIN thumbnails t USING (game_id)
 WHERE c.users_rated >= 30 AND list_contains(c.${col}, '${esc(name)}') AND c.year_published > 1900
 ORDER BY c.year_published, c.geek_rating DESC`;
+}
+
+/**
+ * Localisers, guessed from the catalog: publishers that almost never publish a game alone
+ * (under 6% of their games) and sit on games with five or more other publishers. That finds
+ * 999 Games, Korea Boardgames, Hobby Japan, Devir and ~225 more. Companies that do both
+ * (asmodee, IELLO, Matagot) land here too, so a real build wants a hand-kept override.
+ */
+export const LOCALISERS_SQL = `SELECT p FROM (
+  SELECT p, COUNT(*) AS n, AVG(CASE WHEN np = 1 THEN 1 ELSE 0 END) AS solo, MEDIAN(np) AS med_co
+  FROM (SELECT UNNEST(publishers) AS p, len(publishers) AS np FROM catalog WHERE ${BASE_WHERE})
+  GROUP BY p)
+WHERE n >= 30 AND solo < 0.06 AND med_co >= 5`;
+
+export function isLocaliserSql(name: string): string {
+  return `SELECT COUNT(*)::INT AS n FROM (${LOCALISERS_SQL}) WHERE p = '${esc(name)}'`;
 }
