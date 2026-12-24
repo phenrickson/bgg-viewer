@@ -54,8 +54,11 @@
   let {
     where,
     baseWhere,
-    scope = $bindable()
-  }: { where: string; baseWhere: string; scope: Scope } = $props();
+    scope = $bindable(),
+    /** The strip's heading and the hint after it (wording under review: /dev/design). */
+    title = 'Shape of this set',
+    hint = 'drag a chart to filter'
+  }: { where: string; baseWhere: string; scope: Scope; title?: string; hint?: string } = $props();
 
   /** Player counts the best-at picker always offers, present in scope or not. */
   const BEST_AT_DOMAIN = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -214,8 +217,8 @@
 <section class="strip" class:tall class:collapsed>
   <div class="shead">
     <span class="ttl"
-      >Shape of this set
-      {#if !collapsed}<span class="hint">— drag a chart to filter</span>{/if}</span
+      >{title}
+      {#if !collapsed && hint}<span class="hint">— {hint}</span>{/if}</span
     >
     <div class="ctrls">
       {#if !collapsed}

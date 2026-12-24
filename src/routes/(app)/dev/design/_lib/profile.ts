@@ -1,0 +1,202 @@
+/**
+ * PROTOTYPE (design exploration, not product code). The queries behind a "profile" of any set
+ * of games: one plain-language summary and a signature (what's unusually common in it). The
+ * same two pieces serve Explore's header, a designer's page and a publisher's page, which is
+ * the point: one way to describe a set of games, wherever a set appears.
+ *
+ * Every query runs over the in-browser catalog, against a WHERE body from `toWhere`.
+ */
+import { COMPLEXITY_BANDS } from '$lib/catalog/scope';
+
+/** The comparison population for a signature: every rated game (the rated universe). */
+export const BASE_WHERE = 'users_rated >= 30';
+
+export type SetSummary = {
+  n: number;
+  yearMin: number | null;
+  yearMax: number | null;
+  medWeight: number | null;
+  medRating: number | null;
+  medTime: number | null;
+  /** The complexity band most of the set falls in (1-indexed), and its share. */
+  band: number | null;
+  bandShare: number;
+  /** The player count most of the set is voted best at, and its share. */
+  bestAt: number | null;
+  bestShare: number;
+  /** Mean players across the set's box ranges — for "1–4 players" phrasing. */
+  minPlayers: number | null;
+  maxPlayers: number | null;
+};
+
+export function summarySql(where: string): string {
+  const bandCase = COMPLEXITY_BANDS.map(
+    (b, i) =>
+      `WHEN ${[b.min != null ? `average_weight >= ${b.min}` : null, b.max != null ? `average_weight < ${b.max}` : null]
+        .filter(Boolean)
+        .join(' AND ')} THEN ${i + 1}`
+  ).join(' ');
+  return `WITH s AS (SELECT * FROM catalog WHERE ${where}),
+  b AS (SELECT CASE ${bandCase} END AS band, COUNT(*) AS n FROM s WHERE average_weight > 0 GROUP BY 1 ORDER BY n DESC LIMIT 1),
+  p AS (SELECT v, COUNT(*) AS n FROM (SELECT UNNEST(best_player_counts) AS v FROM s) GROUP BY 1 ORDER BY n DESC, v LIMIT 1)
+SELECT (SELECT COUNT(*) FROM s)::INT AS n,
+  (SELECT MIN(year_published) FROM s WHERE year_published > 1900)::INT AS yearMin,
+  (SELECT MAX(year_published) FROM s)::INT AS yearMax,
+  (SELECT MEDIAN(average_weight) FROM s WHERE average_weight > 0)::DOUBLE AS medWeight,
+  (SELECT MEDIAN(average_rating) FROM s WHERE average_rating > 0)::DOUBLE AS medRating,
+  (SELECT MEDIAN(max_playtime) FROM s)::DOUBLE AS medTime,
+  (SELECT band FROM b)::INT AS band,
+  ((SELECT n FROM b) / NULLIF((SELECT COUNT(*) FROM s WHERE average_weight > 0), 0))::DOUBLE AS bandShare,
+  (SELECT v FROM p)::INT AS bestAt,
+  ((SELECT n FROM p) / NULLIF((SELECT COUNT(*) FROM s WHERE len(best_player_counts) > 0), 0))::DOUBLE AS bestShare,
+  (SELECT MEDIAN(min_players) FROM s)::INT AS minPlayers,
+  (SELECT MEDIAN(max_players) FROM s)::INT AS maxPlayers`;
+}
+
+export const toSummary = (r: Record<string, unknown>): SetSummary => {
+  const num = (v: unknown) => (v == null ? null : Number(v));
+  return {
+    n: Number(r.n ?? 0),
+    yearMin: num(r.yearMin),
+    yearMax: num(r.yearMax),
+    medWeight: num(r.medWeight),
+    medRating: num(r.medRating),
+    medTime: num(r.medTime),
+    band: num(r.band),
+    bandShare: Number(r.bandShare ?? 0),
+    bestAt: num(r.bestAt),
+    bestShare: Number(r.bestShare ?? 0),
+    minPlayers: num(r.minPlayers),
+    maxPlayers: num(r.maxPlayers)
+  };
+};
+
+export type Trait = {
+  col: 'mechanics' | 'categories';
+  value: string;
+  /** Games in the set with it. */
+  n: number;
+  /** Share of the set with it, 0..1. */
+  share: number;
+  /** Share of every rated game with it, 0..1. */
+  base: number;
+};
+
+/**
+ * What's unusually common in the set: each mechanic and category, ranked by how much more
+ * common it is here than across every rated game, weighted by how many of the set's games
+ * have it (so a trait two games share doesn't outrank one that defines half of them).
+ * Small sets need a floor, or one game's quirks read as a signature.
+ */
+export function signatureSql(where: string, limit = 8): string {
+  return `WITH s AS (SELECT * FROM catalog WHERE ${where}),
+  u AS (SELECT * FROM catalog WHERE ${BASE_WHERE}),
+  t AS (SELECT (SELECT COUNT(*) FROM s)::DOUBLE AS ns, (SELECT COUNT(*) FROM u)::DOUBLE AS nu),
+  sv AS (
+    SELECT 'mechanics' AS col, v, COUNT(*) AS n FROM (SELECT UNNEST(mechanics) AS v FROM s) GROUP BY v
+    UNION ALL
+    SELECT 'categories' AS col, v, COUNT(*) AS n FROM (SELECT UNNEST(categories) AS v FROM s) GROUP BY v),
+  uv AS (
+    SELECT 'mechanics' AS col, v, COUNT(*) AS n FROM (SELECT UNNEST(mechanics) AS v FROM u) GROUP BY v
+    UNION ALL
+    SELECT 'categories' AS col, v, COUNT(*) AS n FROM (SELECT UNNEST(categories) AS v FROM u) GROUP BY v)
+SELECT sv.col, sv.v AS value, sv.n::INT AS n, (sv.n / t.ns)::DOUBLE AS share, (uv.n / t.nu)::DOUBLE AS base
+FROM sv JOIN uv USING (col, v) CROSS JOIN t
+WHERE sv.n >= GREATEST(2, t.ns * 0.08) AND (sv.n / t.ns) > (uv.n / t.nu) * 1.5
+ORDER BY ln((sv.n / t.ns) / (uv.n / t.nu)) * sqrt(sv.n / t.ns) DESC
+LIMIT ${limit}`;
+}
+
+export const toTrait = (r: Record<string, unknown>): Trait => ({
+  col: r.col as Trait['col'],
+  value: String(r.value),
+  n: Number(r.n),
+  share: Number(r.share),
+  base: Number(r.base)
+});
+
+/** "43%" / "under 1%". */
+export function pct(x: number): string {
+  if (x > 0 && x < 0.01) return 'under 1%';
+  return `${Math.round(x * 100)}%`;
+}
+
+/** How many times as common, said the way a person would. */
+export function times(share: number, base: number): string {
+  const r = base > 0 ? share / base : 0;
+  if (r >= 10) return `${Math.round(r)}× as common`;
+  if (r >= 1.95) return `${r.toFixed(r < 3 ? 1 : 0)}× as common`;
+  return `${Math.round((r - 1) * 100)}% more common`;
+}
+
+export function minutes(m: number | null): string | null {
+  if (m == null) return null;
+  if (m < 60) return `${Math.round(m / 5) * 5} min`;
+  const h = m / 60;
+  return h === Math.round(h) ? `${h} h` : `${(Math.round(h * 2) / 2).toString()} h`;
+}
+
+/**
+ * The summary as one sentence of facts, no adjectives: "Mostly Medium-Heavy, best at 2,
+ * about 90 minutes, from 1992 to 2026." Each clause is dropped when the set doesn't support
+ * it (a band only counts as "mostly" when it holds more than 40% of the set).
+ */
+export function summaryClauses(s: SetSummary): string[] {
+  const out: string[] = [];
+  const band = s.band != null ? COMPLEXITY_BANDS[s.band - 1]?.label : null;
+  if (band) out.push(s.bandShare >= 0.4 ? `mostly ${band}` : `typically ${band}`);
+  if (s.bestAt != null && s.bestShare >= 0.3) out.push(`most often best at ${s.bestAt}`);
+  const t = minutes(s.medTime);
+  if (t) out.push(`about ${t}`);
+  if (s.yearMin != null && s.yearMax != null)
+    out.push(s.yearMin === s.yearMax ? `from ${s.yearMin}` : `${s.yearMin}–${s.yearMax}`);
+  return out;
+}
+
+export type PeopleCol = 'designers' | 'publishers' | 'artists';
+const esc = (s: string) => s.replace(/'/g, "''");
+
+/**
+ * Who makes games most like this person's or company's: each one with at least `minGames`
+ * rated games as a vector of trait shares (mechanics and categories, weighted so traits every
+ * game has count for little), then cosine similarity to `name`. Placeholders like
+ * "(Uncredited)" are left out.
+ */
+export function similarPeopleSql(col: PeopleCol, name: string, minGames = 6, limit = 8): string {
+  const me = esc(name);
+  return `WITH g AS (SELECT game_id, ${col} AS ppl, mechanics, categories FROM catalog WHERE ${BASE_WHERE}),
+  gp AS (SELECT game_id, p FROM (SELECT game_id, UNNEST(ppl) AS p FROM g)),
+  pc AS (SELECT p, COUNT(*) AS n FROM gp GROUP BY p HAVING COUNT(*) >= ${minGames} OR p = '${me}'),
+  tr AS (
+    SELECT game_id, 'm:' || t AS t FROM (SELECT game_id, UNNEST(mechanics) AS t FROM g)
+    UNION ALL
+    SELECT game_id, 'c:' || t AS t FROM (SELECT game_id, UNNEST(categories) AS t FROM g)),
+  idf AS (SELECT t, ln((SELECT COUNT(*) FROM g)::DOUBLE / COUNT(*)) AS idf FROM tr GROUP BY t),
+  pv AS (SELECT gp.p, tr.t, COUNT(*)::DOUBLE AS k FROM gp JOIN pc USING (p) JOIN tr USING (game_id) GROUP BY gp.p, tr.t),
+  v AS (SELECT pv.p, pv.t, (pv.k / pc.n) * idf.idf AS x FROM pv JOIN pc USING (p) JOIN idf USING (t)),
+  nm AS (SELECT p, sqrt(SUM(x * x)) AS nrm FROM v GROUP BY p),
+  me AS (SELECT t, x FROM v WHERE p = '${me}'),
+  mn AS (SELECT sqrt(SUM(x * x)) AS nrm FROM me)
+SELECT v.p AS name, (SUM(v.x * me.x) / (nm.nrm * mn.nrm))::DOUBLE AS sim, pc.n::INT AS n
+FROM v JOIN me USING (t) JOIN nm USING (p) JOIN pc USING (p) CROSS JOIN mn
+WHERE v.p <> '${me}' AND v.p NOT LIKE '(%'
+GROUP BY v.p, nm.nrm, mn.nrm, pc.n
+ORDER BY sim DESC
+LIMIT ${limit}`;
+}
+
+/** Who they most often work with, in another people column (co-designers, publishers...). */
+export function partnersSql(col: PeopleCol, name: string, other: PeopleCol, limit = 10): string {
+  return `SELECT p AS name, COUNT(*)::INT AS n
+FROM (SELECT UNNEST(${other}) AS p FROM catalog WHERE ${BASE_WHERE} AND list_contains(${col}, '${esc(name)}'))
+WHERE p <> '${esc(name)}' AND p NOT LIKE '(%'
+GROUP BY p ORDER BY n DESC, p LIMIT ${limit}`;
+}
+
+/** Their games for the career chart and the year-by-year walls. */
+export function careerSql(col: PeopleCol, name: string): string {
+  return `SELECT c.game_id, c.name, c.year_published, c.average_rating, c.geek_rating, c.users_rated, t.thumbnail
+FROM catalog c LEFT JOIN thumbnails t USING (game_id)
+WHERE c.users_rated >= 30 AND list_contains(c.${col}, '${esc(name)}') AND c.year_published > 1900
+ORDER BY c.year_published, c.geek_rating DESC`;
+}
