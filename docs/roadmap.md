@@ -124,4 +124,4 @@ Move things here when they ship, with a link to the PR.
   what the list is, and no repeated cover in a game's panel.
 - **Tests on every PR** (#129). A `ci` workflow runs `pnpm check` and `pnpm test` on PRs to
   main. The artifact signing tests no longer fail when `.env` sets `ARTIFACTS_VIA_SERVER=1`
-  (`just dev-lan`). PRs that only change docs skip it (#PR).
+  (`just dev-lan`). PRs that only change docs skip it (#131).
