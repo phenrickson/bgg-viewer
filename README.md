@@ -108,6 +108,16 @@ just clean      # remove .svelte-kit and build
 The `ci` workflow runs `pnpm check` and `pnpm test` on every PR to main, except one that only
 changes docs (`docs/**` or Markdown files).
 
+Two things to know when running the app or tests locally:
+
+- **Vitest loads `.env`, and SvelteKit's `dev` is true under it.** So dev-only switches in
+  `.env`, such as `ARTIFACTS_VIA_SERVER=1` (`just dev-lan`), reach the tests too. A test of
+  behaviour behind one should pin it rather than take whatever `.env` holds, as the artifact
+  signing tests do.
+- **Browser checks:** the Playwright plugin for Claude Code drives Google Chrome itself
+  (`/Applications/Google Chrome.app`), not a Chromium build, so install Chrome if you use it.
+  To check Safari's engine, install Playwright's WebKit: `npx playwright install webkit`.
+
 ## Docs
 
 - Roadmap: [docs/roadmap.md](docs/roadmap.md) — what we might build next
