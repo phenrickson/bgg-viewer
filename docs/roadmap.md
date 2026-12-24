@@ -98,6 +98,15 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   large window is mostly empty on either side. Recommend's tiles suffer most. Top games by year
   uses the wide layout and could be the model.
 
+- **Complexity badge colours.** Light and Medium-Light both read pink, and the bands don't run
+  light to heavy. `ComplexityBadge` mixes the orange into a grey in `oklch`, which swings the
+  hue through magenta; mixing in `oklab` fades it instead. Discover's `GameRow` has its own copy
+  of the badge to check too.
+
+- **Top games by year, still to do.** The picked year in Timeline's strip is easy to miss and
+  sits against the arrow: fill it, and pad the strip's ends. The current year's games sit low
+  because they have few ratings yet, so the year looks weak: say they're still being rated.
+
 ## Done
 
 Move things here when they ship, with a link to the PR.
@@ -110,6 +119,9 @@ Move things here when they ship, with a link to the PR.
   or "Try again", starts a fresh load instead of staying broken until a reload.
 - **Top games by year** (#125). Each year's top games by geek rating, from 1980 on: every year's
   winner, a top ten per year, and a timeline with one year at a time. "Best Of" in the Games menu.
+  Then (#128): tiles line up in Safari, here and on Recommend; smaller years on Winners; and in
+  Timeline, covers framed without empty space, the geek rating labelled, a heading that says
+  what the list is, and no repeated cover in a game's panel.
 - **Tests on every PR** (#129). A `ci` workflow runs `pnpm check` and `pnpm test` on PRs to
   main. The artifact signing tests no longer fail when `.env` sets `ARTIFACTS_VIA_SERVER=1`
   (`just dev-lan`).
