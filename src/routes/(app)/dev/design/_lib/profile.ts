@@ -234,23 +234,88 @@ GROUP BY name ORDER BY n DESC, name LIMIT ${limit}`;
 }
 
 /**
+ * Each game's likely original publisher, a stand-in until the warehouse keeps BGG's publisher
+ * order (roadmap: original publishers). The rule: of a game's publishers, the one that most
+ * often publishes alone. It ranks publishers well, but per game it's often wrong (12 of 41 famous
+ * games right in testing): small companies that only publish alone win ties. So the most-rated
+ * games it gets wrong are corrected by hand below. Prototype only: a real build wants BGG's order.
+ */
+const ORIGINAL_FIXES: [number, string][] = [
+  [13, 'KOSMOS'], [822, 'Hans im Glück'], [478, 'Hans im Glück'], [34635, 'Hans im Glück'],
+  [163412, 'Lookout Games'], [102794, 'Lookout Games'], [9209, 'Days of Wonder'], [167791, 'FryxGames'],
+  [178900, 'Czech Games Edition'], [312484, 'Czech Games Edition'], [230802, 'Next Move Games'],
+  [169786, 'Stonemaier Games'], [183394, 'Stonemaier Games'], [237182, 'Leder Games'],
+  [342942, 'Feuerland Spiele'], [120677, 'Feuerland Spiele'], [224517, 'Roxley'],
+  [2651, '2F-Spiele'], [39856, 'Libellud'], [70323, 'IELLO'], [10547, 'Avalon Hill'],
+  [316554, 'Dire Wolf'], [199792, 'Starling Games (II)'], [174430, 'Cephalofair Games'],
+  [3076, 'alea'], [84876, 'alea'], [28143, 'Rio Grande Games'], [244521, 'Schmidt Spiele'],
+  [170216, 'CMON Global Limited'], [1927, 'Steve Jackson Games'], [133473, 'Gamewright']
+];
+
+/** (game_id, p): one publisher per rated game, its likely original. */
+export const ORIGINAL_PUBLISHER_SQL = `WITH gp AS (
+  SELECT game_id, UNNEST(publishers) AS p, len(publishers) AS np FROM catalog WHERE ${BASE_WHERE}),
+alone AS (
+  SELECT p, AVG(CASE WHEN np = 1 THEN 1.0 ELSE 0 END) AS solo FROM gp GROUP BY p HAVING COUNT(*) >= 3),
+fixes(game_id, p) AS (VALUES ${ORIGINAL_FIXES.map(([id, p]) => `(${id}, '${esc(p)}')`).join(', ')}),
+rule AS (
+  SELECT gp.game_id, arg_max(gp.p, a.solo) AS p FROM gp JOIN alone a USING (p)
+  WHERE gp.p NOT LIKE '(%' GROUP BY gp.game_id)
+SELECT r.game_id, COALESCE(f.p, r.p) AS p FROM rule r LEFT JOIN fixes f USING (game_id)`;
+
+/** A publisher's own games (those it's the likely original publisher of), most rated first. */
+export function ownGamesSql(name: string, limit = 1): string {
+  return `SELECT c.game_id, c.name FROM (${ORIGINAL_PUBLISHER_SQL}) o JOIN catalog c USING (game_id)
+WHERE o.p = '${esc(name)}' ORDER BY c.users_rated DESC LIMIT ${Math.trunc(limit)}`;
+}
+
+/**
  * People with the most ratings across their rated games: for the index. `since` limits it to
- * recent games ("rising"). Publishers leave localisers out, like the profiles do. Each row
- * carries their most-rated game, for a cover.
+ * recent games. Publishers count only the games they likely published first (above), so a
+ * publisher on a local edition of Catan doesn't get Catan's ratings. Each row carries their
+ * most-rated game, for a cover.
  */
 export function topPeopleSql(col: PeopleCol, opts: { since?: number; limit?: number; minGames?: number } = {}): string {
   const { since, limit = 12, minGames = 3 } = opts;
   const recent = since ? ` AND year_published >= ${Math.trunc(since)}` : '';
-  const notLocal = col === 'publishers' ? ` AND name NOT IN (${LOCALISERS_SQL})` : '';
-  return `WITH g AS (
-  SELECT UNNEST(${col}) AS name, game_id, users_rated FROM catalog WHERE ${BASE_WHERE}${recent})
+  const g =
+    col === 'publishers'
+      ? `SELECT o.p AS name, c.game_id, c.users_rated FROM (${ORIGINAL_PUBLISHER_SQL}) o JOIN catalog c USING (game_id) WHERE ${BASE_WHERE}${recent}`
+      : `SELECT UNNEST(${col}) AS name, game_id, users_rated FROM catalog WHERE ${BASE_WHERE}${recent}`;
+  return `WITH g AS (${g})
 SELECT p.name, p.n, p.votes, p.top_id, c.name AS top_name, t.thumbnail
 FROM (
   SELECT name, COUNT(*)::INT AS n, SUM(users_rated)::BIGINT AS votes, arg_max(game_id, users_rated) AS top_id
-  FROM g WHERE name NOT LIKE '(%'${notLocal}
+  FROM g WHERE name NOT LIKE '(%'
   GROUP BY name HAVING COUNT(*) >= ${Math.trunc(minGames)}
 ) p
 JOIN catalog c ON c.game_id = p.top_id
 LEFT JOIN thumbnails t ON t.game_id = p.top_id
 ORDER BY p.votes DESC LIMIT ${Math.trunc(limit)}`;
+}
+
+/**
+ * Two designer lists for the index, both over designers' rated games:
+ * - rising: new designers (first rated game in `since` or later), highest average rating
+ *   first. At least two games and 2,000 ratings between them, so one small crowdfunded hit
+ *   with a handful of 9s doesn't lead.
+ * - busiest: the most games published since `since`.
+ * Same columns as topPeopleSql, plus `rating` (their games' average rating).
+ */
+export function designerListSql(which: 'rising' | 'busiest', since: number, limit = 12): string {
+  const s = Math.trunc(since);
+  const where = which === 'busiest' ? ` AND year_published >= ${s}` : '';
+  const having = which === 'rising' ? `MIN(year_published) >= ${s} AND COUNT(*) >= 2 AND SUM(users_rated) >= 2000` : 'COUNT(*) >= 2';
+  const order = which === 'rising' ? 'p.rating DESC' : 'p.n DESC, p.votes DESC';
+  return `WITH g AS (
+  SELECT UNNEST(designers) AS name, game_id, users_rated, average_rating, year_published FROM catalog WHERE ${BASE_WHERE}${where})
+SELECT p.name, p.n, p.votes, p.rating, p.top_id, c.name AS top_name, t.thumbnail
+FROM (
+  SELECT name, COUNT(*)::INT AS n, SUM(users_rated)::BIGINT AS votes, AVG(average_rating) AS rating, arg_max(game_id, users_rated) AS top_id
+  FROM g WHERE name NOT LIKE '(%'
+  GROUP BY name HAVING ${having}
+) p
+JOIN catalog c ON c.game_id = p.top_id
+LEFT JOIN thumbnails t ON t.game_id = p.top_id
+ORDER BY ${order} LIMIT ${Math.trunc(limit)}`;
 }

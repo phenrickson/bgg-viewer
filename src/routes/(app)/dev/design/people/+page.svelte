@@ -2,7 +2,8 @@
   /**
    * PROTOTYPE — People: the front door to designer, publisher and artist pages. A search for
    * any name, and a few lists to start from: the most-rated designers, publishers and artists,
-   * and designers rising on recent games. Publishers leave localisers out, as the profiles do.
+   * new designers rated highest, and the busiest designers lately. Publishers count only the
+   * games they likely published first (see ORIGINAL_PUBLISHER_SQL).
    *
    * "Most rated" is the sum of ratings across their rated games: it favours people whose games
    * are widely played, which is what someone arriving here is most likely to recognise.
@@ -11,22 +12,24 @@
   import { Container } from '$lib/components/ui/layout';
   import ProtoNav from '../_lib/ProtoNav.svelte';
   import PeopleSwitcher from '../_lib/PeopleSwitcher.svelte';
-  import { topPeopleSql, peopleHref, type PeopleCol } from '../_lib/profile';
+  import { topPeopleSql, designerListSql, peopleHref, type PeopleCol } from '../_lib/profile';
   import { compactCount } from '$lib/catalog/scope';
 
   $effect(() => {
     initCatalog();
   });
 
-  type Person = { name: string; n: number; votes: number; top_name: string; thumbnail: string | null };
-  type List = { id: string; title: string; why: string; col: PeopleCol; sql: string };
+  type Person = { name: string; n: number; votes: number; rating: number | null; top_name: string; thumbnail: string | null };
+  type List = { id: string; title: string; why: string; col: PeopleCol; sql: string; stat?: (p: Person) => string };
 
   const THIS_YEAR = new Date().getFullYear();
+  const SINCE = THIS_YEAR - 5;
   /** PLACEHOLDER copy (Phil). */
   const LISTS: List[] = [
     { id: 'designers', title: 'Designers', why: 'The most ratings across their games.', col: 'designers', sql: topPeopleSql('designers') },
-    { id: 'rising', title: 'Rising designers', why: `The most ratings on games since ${THIS_YEAR - 4}.`, col: 'designers', sql: topPeopleSql('designers', { since: THIS_YEAR - 4, minGames: 2 }) },
-    { id: 'publishers', title: 'Publishers', why: 'The most ratings across their games, localisers left out.', col: 'publishers', sql: topPeopleSql('publishers', { minGames: 5 }) },
+    { id: 'rising', title: 'Rising designers', why: `New since ${SINCE}, rated highest.`, col: 'designers', sql: designerListSql('rising', SINCE), stat: (p) => `${p.n} games · rated ${p.rating?.toFixed(1)} on average` },
+    { id: 'busiest', title: 'Busiest designers', why: `The most games since ${SINCE}.`, col: 'designers', sql: designerListSql('busiest', SINCE), stat: (p) => `${p.n} games since ${SINCE}` },
+    { id: 'publishers', title: 'Publishers', why: 'The most ratings across the games they published first.', col: 'publishers', sql: topPeopleSql('publishers', { minGames: 5 }) },
     { id: 'artists', title: 'Artists', why: 'The most ratings across the games they illustrated.', col: 'artists', sql: topPeopleSql('artists') }
   ];
 
@@ -38,7 +41,7 @@
       query(l.sql)
         .then((rows) => {
           lists[l.id] = rows.map((r) => ({
-            name: String(r.name), n: Number(r.n), votes: Number(r.votes),
+            name: String(r.name), n: Number(r.n), votes: Number(r.votes), rating: r.rating == null ? null : Number(r.rating),
             top_name: String(r.top_name), thumbnail: (r.thumbnail as string | null) ?? null
           }));
         })
@@ -73,7 +76,7 @@
                   <span class="art">{#if p.thumbnail}<img src={p.thumbnail} alt="" loading="lazy" />{/if}</span>
                   <span class="txt">
                     <span class="nm"><span class="rk">{i + 1}</span>{p.name}</span>
-                    <span class="sub">{p.n} games · {compactCount(p.votes)} ratings</span>
+                    <span class="sub">{l.stat ? l.stat(p) : `${p.n} games · ${compactCount(p.votes)} ratings`}</span>
                     <span class="sub">Best known: {p.top_name}</span>
                   </span>
                 </a>

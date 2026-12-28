@@ -33,7 +33,7 @@
   import MiniMap from '../../../_lib/MiniMap.svelte';
   import OutputChart from '../../../_lib/OutputChart.svelte';
   import ShapeStrip from '$lib/catalog/views/ShapeStrip.svelte';
-  import { careerSql, isLocaliserSql, partnersSql, similarPeopleSql, type PeopleCol, type SetSummary, type Trait } from '../../../_lib/profile';
+  import { careerSql, isLocaliserSql, ownGamesSql, partnersSql, similarPeopleSql, type PeopleCol, type SetSummary, type Trait } from '../../../_lib/profile';
   import { shelfSql, toShelfGame, type ShelfGame, type Shelf as Recipe } from '../../../_lib/shelves';
 
   $effect(() => {
@@ -102,6 +102,8 @@
   let similar = $state.raw<{ name: string; sim: number; n: number }[]>([]);
   /** A publisher that mostly publishes other companies' games in its own language. */
   let localiser = $state(false);
+  /** A publisher's most-rated game that it likely published first (ownGamesSql). */
+  let own = $state.raw<{ game_id: number; name: string } | null>(null);
 
   /** Who they work with, by kind: a designer's co-designers and publishers; a publisher's designers and artists. */
   const partnerCols = $derived<[PeopleCol, string, PeopleCol, string]>(
@@ -128,10 +130,12 @@
       query<{ name: string; n: number }>(partnersSql(c, n, pc1)),
       query<{ name: string; n: number }>(partnersSql(c, n, pc2)),
       query<{ name: string; sim: number; n: number }>(similarPeopleSql(c, n, kind === 'publisher' ? 20 : 10)),
-      kind === 'publisher' ? query<{ n: number }>(isLocaliserSql(n)) : Promise.resolve([{ n: 0 }])
+      kind === 'publisher' ? query<{ n: number }>(isLocaliserSql(n)) : Promise.resolve([{ n: 0 }]),
+      kind === 'publisher' ? query(ownGamesSql(n)) : Promise.resolve([])
     ])
-      .then(([b, p, nw, up, car, pa, pa2, sim, loc]) => {
+      .then(([b, p, nw, up, car, pa, pa2, sim, loc, ow]) => {
         if (mine !== token) return;
+        own = ow[0] ? { game_id: Number(ow[0].game_id), name: String(ow[0].name) } : null;
         localiser = Number(loc[0]?.n ?? 0) > 0;
         best = b.map(toShelfGame);
         popular = p.map(toShelfGame);
@@ -186,7 +190,8 @@
   const setShape = (next: Scope) => goto(exploreHref(next));
   const allWhere = $derived(universeWhere(scope));
 
-  const bestKnown = $derived(popular[0] ?? null);
+  /** A publisher is best known for a game it published first, not a local edition of someone else's hit. */
+  const bestKnown = $derived(kind === 'publisher' ? own : (popular[0] ?? null));
   const topRated = $derived(best[0] ?? null);
 </script>
 
