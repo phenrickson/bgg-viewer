@@ -1,3 +1,7 @@
+<script lang="ts" module>
+  export type CoverSort = 'best' | 'popular' | 'new' | 'rating';
+</script>
+
 <script lang="ts">
   /**
    * PROTOTYPE — Explore's games as covers: the current filters, best first, on Top games by
@@ -14,7 +18,21 @@
   import ClockIcon from '@lucide/svelte/icons/clock';
   import TileGrid from '../../../top-games/TileGrid.svelte';
 
-  let { where, upcoming = false, size = 'large', pageSize = 30 }: { where: string; upcoming?: boolean; size?: 'small' | 'large'; pageSize?: number } = $props();
+  let {
+    where,
+    upcoming = false,
+    size = 'large',
+    pageSize = 30,
+    sort = 'best'
+  }: { where: string; upcoming?: boolean; size?: 'small' | 'large'; pageSize?: number; sort?: CoverSort } = $props();
+
+  /** The orders a page of covers offers. "Best" is the geek rating (predicted, for upcoming). */
+  const ORDER: Record<CoverSort, { rated: string; upcoming: string; said: string }> = {
+    best: { rated: 'c.geek_rating DESC', upcoming: 'c.predicted_geek_rating DESC', said: 'best rated first' },
+    popular: { rated: 'c.users_rated DESC', upcoming: 'c.predicted_users_rated DESC', said: 'most rated first' },
+    new: { rated: 'c.year_published DESC', upcoming: 'c.year_published DESC', said: 'newest first' },
+    rating: { rated: 'c.average_rating DESC', upcoming: 'c.predicted_rating DESC', said: 'highest average first' }
+  };
 
   type Row = {
     game_id: number; name: string; year_published: number | null; thumbnail: string | null;
@@ -26,6 +44,7 @@
   let page = $state(0);
   $effect(() => {
     where;
+    sort;
     page = 0;
   });
   let token = 0;
@@ -36,13 +55,14 @@
     catalog.thumbnailsReady;
     const rating = upcoming ? 'c.predicted_rating' : 'c.average_rating';
     const weight = upcoming ? 'c.predicted_complexity' : 'c.average_weight';
-    const order = upcoming ? 'c.predicted_geek_rating' : 'c.geek_rating';
+    const order = ORDER[sort][upcoming ? 'upcoming' : 'rated'];
+    const tiebreak = upcoming ? 'c.predicted_geek_rating' : 'c.geek_rating';
     Promise.all([
       query<{ n: number }>(`SELECT COUNT(*)::INT AS n FROM catalog WHERE ${w}`),
       query(`SELECT c.game_id, c.name, c.year_published, t.thumbnail, ${rating} AS rating, ${weight} AS weight,
           c.min_players, c.max_players, c.min_playtime, c.max_playtime
         FROM catalog c LEFT JOIN thumbnails t USING (game_id)
-        WHERE ${w} ORDER BY ${order} DESC NULLS LAST, c.game_id LIMIT ${pageSize} OFFSET ${offset}`)
+        WHERE ${w} ORDER BY ${order} NULLS LAST, ${tiebreak} DESC NULLS LAST, c.game_id LIMIT ${pageSize} OFFSET ${offset}`)
     ]).then(([c, r]) => {
       if (mine !== token) return;
       total = c[0]?.n ?? 0;
@@ -60,13 +80,13 @@
 
 <div class="covers">
   <div class="bar">
-    <span class="dim">{(page * pageSize + 1).toLocaleString()}–{Math.min(total, (page + 1) * pageSize).toLocaleString()} of {total.toLocaleString()} · best rated first</span>
+    <span class="dim">{(page * pageSize + 1).toLocaleString()}–{Math.min(total, (page + 1) * pageSize).toLocaleString()} of {total.toLocaleString()} · {ORDER[sort].said}</span>
     {#if pages > 1}<Pager bind:page {pages} />{/if}
   </div>
   <TileGrid {size} label="Games">
     {#each rows as g, i (g.game_id)}
       {#if size === 'large'}
-        <GameTile href="/games/{g.game_id}" name={g.name} year={g.year_published} thumbnail={g.thumbnail} rating={g.rating} rank={page * pageSize + i + 1}>
+        <GameTile href="/games/{g.game_id}" name={g.name} year={g.year_published} thumbnail={g.thumbnail} rating={g.rating} rank={sort === 'best' ? page * pageSize + i + 1 : null}>
           {#snippet facts()}
             {@const players = boxPlayersLabel(g.min_players, g.max_players, true)}
             {@const time = boxPlaytimeLabel(g.min_playtime, g.max_playtime, true)}

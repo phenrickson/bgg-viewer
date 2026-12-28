@@ -11,13 +11,18 @@
    *   The same page a designer's profile is, for any filter.
    * - `c` · Lenses: today's layout, with Covers added beside Table and Charts and the strip
    *   renamed. The cheap step.
+   * - `d` · Simple + Advanced: a simpler layer on top of today's tool. Search, five common
+   *   questions and a sort over covers, with a one-line summary. "Advanced" opens today's rail,
+   *   shape strip and charts. A link carrying a filter the simple layer can't show opens in
+   *   Advanced, so nothing is filtered out of sight.
    *
    * Wide-screen prototype: below 900px it stacks, and the phone sheet isn't wired.
    */
+  import { untrack } from 'svelte';
   import { page } from '$app/stores';
   import { afterNavigate } from '$app/navigation';
   import { initCatalog, query, catalog, appendCollectionFilter, clearCollectionFilter } from '$lib/catalog/catalog.svelte';
-  import { DEFAULT_SCOPE, toWhere, universeWhere, scopeToParams, scopeFromParams, type Scope } from '$lib/catalog/scope';
+  import { DEFAULT_SCOPE, toWhere, universeWhere, scopeToParams, scopeFromParams, activeFilters, type Scope } from '$lib/catalog/scope';
   import Rail from '$lib/catalog/Rail.svelte';
   import FilterChips from '$lib/catalog/FilterChips.svelte';
   import ShapeStrip from '$lib/catalog/views/ShapeStrip.svelte';
@@ -32,6 +37,10 @@
   import CoverGrid from '../_lib/CoverGrid.svelte';
   import Shelf from '../_lib/Shelf.svelte';
   import { toShelfGame, type ShelfGame } from '../_lib/shelves';
+  import QuickFilters from '../_lib/QuickFilters.svelte';
+  import { isSimple, toSimple, clearSimple } from '../_lib/simple';
+  import type { CoverSort } from '../_lib/CoverGrid.svelte';
+  import { SegmentedControl } from '$lib/components/ui/segmented-control';
   import type { Trait } from '../_lib/profile';
 
   import type { PageData } from './$types';
@@ -46,16 +55,37 @@
     scope = scopeFromParams(new URLSearchParams(location.search));
   });
 
-  type V = 'a' | 'b' | 'c';
-  const v = $derived(($page.url.searchParams.get('v') as V) || 'a');
+  type V = 'a' | 'b' | 'c' | 'd';
+  const v = $derived(($page.url.searchParams.get('v') as V) || 'd');
   const withV = (k: V) => {
     const p = scopeToParams(scope);
     p.set('v', k);
     return `?${p}`;
   };
   const variants = $derived(
-    (['a', 'b', 'c'] as V[]).map((k) => ({ href: withV(k), label: { a: 'A · Side panel', b: 'B · One page', c: 'C · Lenses' }[k], on: v === k }))
+    (['d', 'a', 'b', 'c'] as V[]).map((k) => ({
+      href: withV(k),
+      label: { a: 'A · Side panel', b: 'B · One page', c: 'C · Lenses', d: 'D · Simple + Advanced' }[k],
+      on: v === k
+    }))
   );
+
+  /**
+   * D's two layers. Advanced is in the URL (`adv=1`), and a scope the simple layer can't show
+   * opens in it. Leaving Advanced keeps the filters the simple layer has words for and drops
+   * the rest, and the button says how many first.
+   */
+  let advanced = $state(new URLSearchParams(location.search).get('adv') === '1' || untrack(() => !isSimple(scope)));
+  afterNavigate(() => {
+    if (!isSimple(scope)) advanced = true;
+  });
+  const dropped = $derived(advanced && !isSimple(scope) ? activeFilters(scope).length - activeFilters(toSimple(scope)).length : 0);
+  function setAdvanced(on: boolean) {
+    if (!on && !isSimple(scope)) scope = toSimple(scope);
+    advanced = on;
+  }
+  let sort = $state<CoverSort>('best');
+  let showAs = $state<'covers' | 'table'>('covers');
 
   const ready = $derived(catalog.status === 'ready');
   const where = $derived(ready ? appendCollectionFilter(toWhere(scope)) : null);
@@ -66,6 +96,7 @@
     if (!ready) return;
     const p = scopeToParams(scope);
     p.set('v', v);
+    if (v === 'd' && advanced) p.set('adv', '1');
     history.replaceState(history.state, '', `?${p}`);
   });
 
@@ -131,7 +162,7 @@
       }}
     />
     <span class="right">
-      {#if v === 'c'}
+      {#if v === 'c' || v === 'd'}
         <span class="viewtoggle" role="group" aria-label="View">
           {#each [['table', 'Table'], ['covers', 'Covers'], ['charts', 'Charts']] as [k, label] (k)}
             <button type="button" class:on={lens === k} aria-pressed={lens === k} onclick={() => (lens = k as Lens)}>{label}</button>
@@ -146,11 +177,81 @@
   {/if}
 {/snippet}
 
-<Container size="wide" fill={v !== 'b'}>
+{#snippet layers()}
+  <SegmentedControl
+    label="Layer"
+    size="md"
+    value={advanced}
+    onchange={setAdvanced}
+    options={[
+      { value: false, label: 'Simple', title: dropped ? `Keeps the filters Simple can show and clears ${dropped} it can't` : 'Search, a few questions and covers' },
+      { value: true, label: 'Advanced', title: 'Every filter, the shape of the set, the table and charts' }
+    ]}
+  />
+{/snippet}
+
+<Container size="wide" fill={v === 'a' || v === 'c' || (v === 'd' && advanced)}>
   <ProtoNav {variants} note="Same URL as /games: try any filter" />
   {#if !ready || where == null || baseWhere == null}
     <p class="msg">Warming the catalog…</p>
+  {:else if v === 'd' && !advanced}
+    <!-- D, simple layer: one column, results first. -->
+    <div class="simple">
+      <div class="dbar">
+        <input
+          class="search"
+          type="search"
+          placeholder="Search by name"
+          aria-label="Search games by name"
+          value={scope.q}
+          oninput={(e) => (scope = { ...scope, q: e.currentTarget.value })}
+        />
+        {@render layers()}
+      </div>
+      <div class="drow">
+        <QuickFilters bind:scope />
+        {#if activeFilters(scope).length}
+          <button type="button" class="clearall" onclick={() => (scope = clearSimple(scope))}>Clear all</button>
+        {/if}
+        <span class="right">
+          {#if showAs === 'covers'}
+            <label class="sortby">Sort
+              <select bind:value={sort}>
+                <option value="best">Best</option>
+                <option value="popular">Most rated</option>
+                <option value="new">Newest</option>
+                <option value="rating">Highest average</option>
+              </select>
+            </label>
+          {/if}
+          <SegmentedControl
+            label="Show as"
+            size="md"
+            value={showAs}
+            onchange={(x) => (showAs = x)}
+            options={[{ value: 'covers', label: 'Covers' }, { value: 'table', label: 'Table' }]}
+          />
+        </span>
+      </div>
+      <Summary {where}>
+        {#snippet lead()}<b class="tnum">{total?.toLocaleString() ?? '—'}</b> {what}{/snippet}
+      </Summary>
+      {#if showAs === 'covers'}
+        <CoverGrid {where} upcoming={scope.universe === 'upcoming'} {sort} />
+      {:else}
+        <div class="tablebox"><GameList {where} universe={scope.universe} /></div>
+      {/if}
+    </div>
   {:else}
+    {#if v === 'd'}
+      <div class="dbar adv">
+        <span class="dim">
+          Advanced: every filter, the shape of the set, the table and charts.{#if dropped}
+            Simple can't show {dropped === 1 ? '1 of these filters' : `${dropped} of these filters`}, so switching clears {dropped === 1 ? 'it' : 'them'}.{/if}
+        </span>
+        {@render layers()}
+      </div>
+    {/if}
     <div class="workspace v{v}">
       <div class="sidebar">
         <Rail bind:scope {where} bggUsername={data.user?.bgg_username ?? null} />
@@ -196,6 +297,7 @@
           </section>
         </div>
       {:else}
+        <!-- C, and D's advanced layer. -->
         <div class="canvas">
           {@render head()}
           <ShapeStrip {where} {baseWhere} bind:scope title="At a glance" hint="drag across a chart to narrow" />
@@ -258,6 +360,24 @@
   .headbox { display: flex; flex-direction: column; gap: var(--space-sm); }
   .dh { margin: 0 0 var(--space-sm); font-size: 1.2rem; font-weight: 720; letter-spacing: -0.02em; }
   .tablebox { height: 40rem; display: flex; flex-direction: column; min-height: 0; }
+
+  /* D */
+  .simple { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; padding-bottom: var(--space-xl); container-type: inline-size; }
+  .dbar { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
+  .dbar.adv { justify-content: space-between; margin-bottom: var(--space-md); font-size: 0.85rem; }
+  .search {
+    flex: 1 1 18rem; max-width: 36rem; font: inherit; font-size: 1rem;
+    padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--card); color: var(--foreground);
+  }
+  .search:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .dbar :global(.seg) { margin-left: auto; }
+  .drow { display: flex; align-items: center; gap: var(--space-sm) var(--space-md); flex-wrap: wrap; }
+  .clearall { border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.85rem; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 2px; }
+  .clearall:hover { color: var(--foreground); }
+  .sortby { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted-foreground); }
+  .sortby select { font: inherit; color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.5rem; }
+  .simple :global(.sum) { margin: 0; }
 
   /* C */
   .scrollbox { flex: 1; min-height: 0; overflow-y: auto; }
