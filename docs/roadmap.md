@@ -13,8 +13,9 @@ inside those repos is tracked there, not here.
    it. The cost review came first and changed how game data reaches the site: sets come from
    files, single games come from Firestore, and BigQuery prepares both without answering
    visitors directly (spec: `docs/superpowers/specs/2026-12-18-game-data-serving-design.md`).
-   The viewer's part shipped in #118. Next is the warehouse's part: copy game pages to
-   Firestore and have its API read them there. Sign-up itself comes after.
+   Both parts have shipped: the viewer's in #118, the warehouse's in its #198, #199 and #201 (see Done).
+   Sign-up itself is next. Still to settle on the warehouse side first: whether Firestore
+   removes the 7–8 s wait when the API starts cold, and the daily sync's real write count.
 2. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
    show a set of games once, then use it for both.
 3. **What's hot.** Start from BGG's own hot list, which the warehouse now saves every day. It
@@ -115,6 +116,12 @@ Move things here when they ship, with a link to the PR.
   years and ratings from the catalog, and similarity data downloads only when a page needs
   it, not at sign-in. The viewer's part of the game data design under sign-up and the cost
   review.
+- **Single games from Firestore** (bgg-data-warehouse #198, #199, #201; switched on
+  2026-12-28). A game page's data is one Firestore read instead of a BigQuery query, synced
+  after each warehouse publish, with BigQuery as the fallback. Warm requests went from about
+  0.84 s to 0.12 s. About one game request in five used to wait 7–8 s for the API to start;
+  whether Firestore shortens that is still to measure. Left over: similar games are still
+  chosen on stale ratings (a warehouse fix to `game_similarity_search`).
 - **Catalog load retries** (#119). If the catalog fails to load, the next page that needs it,
   or "Try again", starts a fresh load instead of staying broken until a reload.
 - **Top games by year** (#125). Each year's top games by geek rating, from 1980 on: every year's
