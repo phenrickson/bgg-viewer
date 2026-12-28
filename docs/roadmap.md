@@ -13,7 +13,7 @@ inside those repos is tracked there, not here.
    it. The cost review came first and changed how game data reaches the site: sets come from
    files, single games come from Firestore, and BigQuery prepares both without answering
    visitors directly (spec: `docs/superpowers/specs/2026-12-18-game-data-serving-design.md`).
-   Both parts have shipped: the viewer's in #118, the warehouse's in its v0.11.0 (see Done).
+   Both parts have shipped: the viewer's in #118, the warehouse's in its #198, #199 and #201 (see Done).
    Sign-up itself is next. Still to settle on the warehouse side first: whether Firestore
    removes the 7–8 s wait when the API starts cold, and the daily sync's real write count.
 2. **Rethinking Explore's layout, then designer, artist and publisher pages.** Work out how to
