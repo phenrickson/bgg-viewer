@@ -195,7 +195,7 @@ GROUP BY p ORDER BY n DESC, p LIMIT ${limit}`;
 
 /** Their games for the career chart and the year-by-year walls. */
 export function careerSql(col: PeopleCol, name: string): string {
-  return `SELECT c.game_id, c.name, c.year_published, c.average_rating, c.geek_rating, c.users_rated, t.thumbnail
+  return `SELECT c.game_id, c.name, c.year_published, c.average_rating, c.geek_rating, c.users_rated, c.average_weight, t.thumbnail
 FROM catalog c LEFT JOIN thumbnails t USING (game_id)
 WHERE c.users_rated >= 30 AND list_contains(c.${col}, '${esc(name)}') AND c.year_published > 1900
 ORDER BY c.year_published, c.geek_rating DESC`;
@@ -215,4 +215,42 @@ WHERE n >= 30 AND solo < 0.06 AND med_co >= 5`;
 
 export function isLocaliserSql(name: string): string {
   return `SELECT COUNT(*)::INT AS n FROM (${LOCALISERS_SQL}) WHERE p = '${esc(name)}'`;
+}
+
+/** Where people pages live, by column. */
+export const KIND_OF: Record<PeopleCol, 'designer' | 'publisher' | 'artist'> = { designers: 'designer', publishers: 'publisher', artists: 'artist' };
+export const peopleHref = (col: PeopleCol, name: string, v?: string) =>
+  `/dev/design/people/${KIND_OF[col]}/${encodeURIComponent(name)}${v && v !== 'profile' ? `?v=${v}` : ''}`;
+
+/**
+ * Names to pick from as you type: rated games per name, most first. Bracketed names
+ * ("(Uncredited)", "(Self-Published)") are placeholders, not people, and stay out.
+ */
+export function peopleSearchSql(col: PeopleCol, term: string, limit = 10): string {
+  return `SELECT name, COUNT(*)::INT AS n FROM (
+  SELECT UNNEST(${col}) AS name FROM catalog WHERE ${BASE_WHERE})
+WHERE name ILIKE '%${esc(term)}%' AND name NOT LIKE '(%'
+GROUP BY name ORDER BY n DESC, name LIMIT ${limit}`;
+}
+
+/**
+ * People with the most ratings across their rated games: for the index. `since` limits it to
+ * recent games ("rising"). Publishers leave localisers out, like the profiles do. Each row
+ * carries their most-rated game, for a cover.
+ */
+export function topPeopleSql(col: PeopleCol, opts: { since?: number; limit?: number; minGames?: number } = {}): string {
+  const { since, limit = 12, minGames = 3 } = opts;
+  const recent = since ? ` AND year_published >= ${Math.trunc(since)}` : '';
+  const notLocal = col === 'publishers' ? ` AND name NOT IN (${LOCALISERS_SQL})` : '';
+  return `WITH g AS (
+  SELECT UNNEST(${col}) AS name, game_id, users_rated FROM catalog WHERE ${BASE_WHERE}${recent})
+SELECT p.name, p.n, p.votes, p.top_id, c.name AS top_name, t.thumbnail
+FROM (
+  SELECT name, COUNT(*)::INT AS n, SUM(users_rated)::BIGINT AS votes, arg_max(game_id, users_rated) AS top_id
+  FROM g WHERE name NOT LIKE '(%'${notLocal}
+  GROUP BY name HAVING COUNT(*) >= ${Math.trunc(minGames)}
+) p
+JOIN catalog c ON c.game_id = p.top_id
+LEFT JOIN thumbnails t ON t.game_id = p.top_id
+ORDER BY p.votes DESC LIMIT ${Math.trunc(limit)}`;
 }

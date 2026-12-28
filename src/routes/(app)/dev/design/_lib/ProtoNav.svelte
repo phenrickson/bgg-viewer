@@ -8,12 +8,13 @@
     { href: '/dev/design', label: 'Overview' },
     { href: '/dev/design/explore', label: 'Explore' },
     { href: '/dev/design/browse', label: 'Browse' },
+    { href: '/dev/design/people', label: 'People' },
     { href: '/dev/design/people/designer/Uwe%20Rosenberg', label: 'Designer' },
     { href: '/dev/design/people/publisher/GMT%20Games', label: 'Publisher' }
   ];
   const here: string = $derived($page.url.pathname);
   const isOn = (href: string) =>
-    href === '/dev/design' ? here === href : href.includes('/people/') ? here.startsWith(href.split('/').slice(0, 5).join('/')) : here.startsWith(href);
+    href === '/dev/design' || href === '/dev/design/people' ? here === href : href.includes('/people/') ? here.startsWith(href.split('/').slice(0, 5).join('/')) : here.startsWith(href);
 </script>
 
 <nav class="proto" aria-label="Design prototypes">

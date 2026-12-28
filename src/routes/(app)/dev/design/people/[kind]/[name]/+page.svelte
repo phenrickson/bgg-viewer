@@ -5,8 +5,11 @@
    * the catalog carries names; the real page goes by ID (roadmap).
    *
    * Three directions, one switch (`?v=`):
-   * - `profile` (default): a report. Summary, their best, what sets them apart, career, the
+   * - `profile` (default): a report. Summary, their best, what sets them apart, career, where
+   *   their games sit on the map, their output by year, their games against all games, the
    *   people they work with, and who makes games like theirs.
+   *
+   * A switcher at the top picks anyone else (by kind, by name); /dev/design/people is the index.
    * - `shelves`: browse-first. The summary and signature in one band, then only shelves.
    * - `career`: the career is the spine. Every game on a year × rating chart, then each year's
    *   best as a wall of covers, the signature beside it.
@@ -14,7 +17,7 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { initCatalog, catalog, query, nameOf } from '$lib/catalog/catalog.svelte';
-  import { DEFAULT_SCOPE, toWhere, type Scope } from '$lib/catalog/scope';
+  import { DEFAULT_SCOPE, toWhere, universeWhere, type Scope } from '$lib/catalog/scope';
   import { exploreHref, mapHref } from '$lib/map/route';
   import { Container } from '$lib/components/ui/layout';
   import * as Card from '$lib/components/ui/card';
@@ -26,6 +29,10 @@
   import ShelfOf from '../../../_lib/ShelfOf.svelte';
   import Summary from '../../../_lib/Summary.svelte';
   import Signature from '../../../_lib/Signature.svelte';
+  import PeopleSwitcher from '../../../_lib/PeopleSwitcher.svelte';
+  import MiniMap from '../../../_lib/MiniMap.svelte';
+  import OutputChart from '../../../_lib/OutputChart.svelte';
+  import ShapeStrip from '$lib/catalog/views/ShapeStrip.svelte';
   import { careerSql, isLocaliserSql, partnersSql, similarPeopleSql, type PeopleCol, type SetSummary, type Trait } from '../../../_lib/profile';
   import { shelfSql, toShelfGame, type ShelfGame, type Shelf as Recipe } from '../../../_lib/shelves';
 
@@ -88,7 +95,7 @@
   let popular = $state.raw<ShelfGame[]>([]);
   let newest = $state.raw<ShelfGame[]>([]);
   let upcoming = $state.raw<ShelfGame[]>([]);
-  type CareerGame = { game_id: number; name: string; year: number; rating: number | null; geek: number | null; users: number; thumbnail: string | null };
+  type CareerGame = { game_id: number; name: string; year: number; rating: number | null; geek: number | null; users: number; weight: number | null; thumbnail: string | null };
   let career = $state.raw<CareerGame[]>([]);
   let partners = $state.raw<{ name: string; n: number }[]>([]);
   let partners2 = $state.raw<{ name: string; n: number }[]>([]);
@@ -133,7 +140,8 @@
         career = car.map((r) => ({
           game_id: Number(r.game_id), name: String(r.name), year: Number(r.year_published),
           rating: r.average_rating == null ? null : Number(r.average_rating), geek: r.geek_rating == null ? null : Number(r.geek_rating),
-          users: Number(r.users_rated ?? 0), thumbnail: (r.thumbnail as string | null) ?? null
+          users: Number(r.users_rated ?? 0), weight: r.average_weight == null ? null : Number(r.average_weight),
+          thumbnail: (r.thumbnail as string | null) ?? null
         }));
         partners = pa.map((r) => ({ name: String(r.name), n: Number(r.n) }));
         partners2 = pa2.map((r) => ({ name: String(r.name), n: Number(r.n) }));
@@ -169,6 +177,15 @@
     for (let y = Math.ceil(a / step) * step; y <= b; y += step) out.push(y);
     return out;
   });
+  /**
+   * Their games against all rated games, on Explore's shape strip. The strip narrows by
+   * dragging; here a drag opens those of their games in Explore ("their heavy ones from the
+   * 2010s") instead of filtering a page that isn't a filter page.
+   */
+  const getShape = () => scope;
+  const setShape = (next: Scope) => goto(exploreHref(next));
+  const allWhere = $derived(universeWhere(scope));
+
   const bestKnown = $derived(popular[0] ?? null);
   const topRated = $derived(best[0] ?? null);
 </script>
@@ -265,6 +282,30 @@
   </Card.Root>
 {/snippet}
 
+{#snippet mapCard()}
+  <Card.Root class="min-w-0">
+    <Card.Header>
+      <Card.Title>Where {kind === 'publisher' ? 'its' : 'their'} games sit on the map</Card.Title>
+      <Card.Description>Every game faded behind; the deeper the blue, the more ratings. <a class="inl" href={mapHref(scope)}>Open the full map →</a></Card.Description>
+    </Card.Header>
+    <Card.Content>
+      <MiniMap games={career.map((g) => ({ game_id: g.game_id, users: g.users, name: g.name }))} height={300} />
+    </Card.Content>
+  </Card.Root>
+{/snippet}
+
+{#snippet outputCard()}
+  <Card.Root class="min-w-0">
+    <Card.Header>
+      <Card.Title>Games per year</Card.Title>
+      <Card.Description>Rated games each year, by weight.</Card.Description>
+    </Card.Header>
+    <Card.Content>
+      <OutputChart games={career.map((g) => ({ year: g.year, weight: g.weight }))} />
+    </Card.Content>
+  </Card.Root>
+{/snippet}
+
 {#snippet walls()}
   <section class="walls">
     <h2 class="h">Year by year <span>{kind === 'publisher' ? 'Its' : 'Their'} best game each year</span></h2>
@@ -283,6 +324,10 @@
 
 <Container size="wide">
   <ProtoNav {variants} note="By name for now; the build goes by ID" />
+  <div class="switch">
+    {#key col}<PeopleSwitcher col={col} {v} />{/key}
+    <a class="all" href="/dev/design/people">All people →</a>
+  </div>
   {#if !ready}
     <p class="msg">Warming the catalog…</p>
   {:else}
@@ -314,6 +359,11 @@
           {@render signature()}
           {@render careerChart()}
         </div>
+        <div class="split">
+          {@render mapCard()}
+          {@render outputCard()}
+        </div>
+        <ShapeStrip where={where} baseWhere={allWhere} bind:scope={getShape, setShape} title="{kind === 'publisher' ? 'Its' : 'Their'} games against all games" hint="drag across a chart to see those in Explore" />
         <Shelf title="Most played" why="The most ratings on BGG." href={exploreWith()} games={popular} />
         {#if upcoming.length}<Shelf title="Coming up" why="Announced, not yet rated." href={exploreHref({ ...scope, universe: 'upcoming' })} games={upcoming} />{/if}
         <div class="split three">{@render peopleCard()}{@render similarCard()}</div>
@@ -324,6 +374,11 @@
 </Container>
 
 <style>
+  .switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-md); margin-bottom: var(--space-lg); }
+  .switch > :global(.switcher) { flex: 1 1 32rem; }
+  .all { font-size: 0.9rem; font-weight: 550; color: var(--muted-foreground); text-decoration: none; }
+  .all:hover { color: var(--primary); }
+  :global(.inl) { color: var(--primary); text-decoration: none; white-space: nowrap; }
   .page { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-xl); padding-bottom: var(--space-xl); }
   .hero { display: flex; flex-direction: column; gap: 0.5rem; padding-top: var(--space-sm); max-width: 60rem; }
   .kind { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary); }

@@ -86,6 +86,12 @@
      * plain single-population look, it just removes the context cloud around it.
      */
     showBackdrop = true,
+    /**
+     * Size and fade the highlighted points by how many are highlighted, not by the whole
+     * cloud. Off by default. A few dozen games picked out of 30,000 otherwise draw at the
+     * cloud's 2px and low alpha, and vanish into the backdrop (a person's games on the map).
+     */
+    sizeBySelection = false,
     /** Resolves a hovered/clicked point's `game_id` to its name, for the tooltip. */
     pointName,
     /**
@@ -128,6 +134,7 @@
     jitterY?: number;
     interactive?: boolean;
     showBackdrop?: boolean;
+    sizeBySelection?: boolean;
     pointName?: (id: number) => string | undefined;
     onPointClick?: (id: number) => void;
   } = $props();
@@ -315,7 +322,9 @@
      * set from the rest (hide it outright rather than needing a second colour to fight
      * through it), so the color itself doesn't have to carry that distinction anymore.
      */
-    ctx.globalAlpha = points.length > 12000 ? 0.28 : points.length > 4000 ? 0.38 : 0.55;
+    const nFront = sizeBySelection && hasSelection ? points.filter((p) => p.selected !== false).length : points.length;
+    const rFront = sizeBySelection ? (nFront > 12000 ? 2 : nFront > 4000 ? 2.6 : nFront > 400 ? 3.2 : 4) : r;
+    ctx.globalAlpha = nFront > 12000 ? 0.28 : nFront > 4000 ? 0.38 : sizeBySelection && nFront <= 400 ? 0.85 : 0.55;
     if (single) ctx.fillStyle = 'oklch(0.62 0.14 250)';
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
@@ -323,7 +332,7 @@
       if (!single && p.c != null) ctx.fillStyle = ramp(p.c);
       const { jx, jy } = jitter(i);
       ctx.beginPath();
-      ctx.arc(sx(p.x + jx), sy(p.y + jy), r, 0, Math.PI * 2);
+      ctx.arc(sx(p.x + jx), sy(p.y + jy), rFront, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
