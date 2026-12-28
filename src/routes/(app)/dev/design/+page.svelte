@@ -27,8 +27,39 @@
       </p>
     </header>
 
+    <section class="round2">
+      <h2>Round 2, after your review</h2>
+      <p>What you decided, and what's new to look at. The round-1 write-up is below, unchanged.</p>
+      <ul class="recs">
+        <li>
+          <b>Explore → <a href="/dev/design/explore?v=d">D · Simple + Advanced</a> (new).</b> You wanted a less advanced version
+          beside today's tool: fewer controls and simpler results. D opens on a search, five questions (players, play time, weight,
+          era, type: Discover's words), a sort and covers, with a one-line summary. "Advanced" opens today's rail, strip, table and
+          charts with the same filters. A link carrying a filter the simple layer can't show (a designer, say:
+          <a href="/dev/design/explore?des=Uwe+Rosenberg&v=d">try it</a>) opens in Advanced, so nothing is filtered out of sight.
+        </li>
+        <li>
+          <b>Shelves → <a href="/dev/design/browse">Browse</a>,</b> its own item under Games, with Best Of kept as the by-year view.
+          A fresh mix on every visit (the seed goes in the URL, so back, reload and a shared link keep the page), the two top shelves
+          fixed, and Shuffle. A fresh visit prefers a draw that repeats the fewest shelves you saw recently. <b>My collection</b>
+          narrows every shelf to the games you own, adds shelves about your own shelf, and hides any with fewer than four of your games.
+        </li>
+        <li>
+          <b>People → <a href={p('designer', 'Uwe Rosenberg')}>A · Profile</a>, plus a way to get around.</b> A switcher at the top
+          of every profile (designers, publishers, artists; type a name), a <a href="/dev/design/people">People index</a> that would
+          live at Games › People, and three more charts: where their games sit on the map, games per year by weight, and their games
+          against all games (drag a chart to open those games in Explore).
+        </li>
+      </ul>
+      <p class="note">
+        Still open: whether a reload of Browse keeps the mix (it does now) or reshuffles; the copy throughout (placeholder);
+        a page per person by ID rather than by name. Discover's simplification is a separate task. Original publishers wait on the
+        warehouse keeping BGG's publisher order (roadmap), so a few localisers still slip into the publisher lists.
+      </p>
+    </section>
+
     <section>
-      <h2>The short version</h2>
+      <h2>The short version (round 1)</h2>
       <ul class="recs">
         <li>
           <b>Explore → <a href="/dev/design/explore?des=Uwe+Rosenberg&v=b">B · One page</a>.</b> The right side becomes a page you scroll:
@@ -36,7 +67,7 @@
           charts. No more swapping: you scroll from browsing to detail. It's also the same page as a designer's.
         </li>
         <li>
-          <b>Shelves → <a href="/dev/design/browse">A · Daily mix</a>,</b> as a new "Browse" page. Two fixed shelves, then a daily
+          <b>Shelves → <a href="/dev/design/browse">A · Mix</a>,</b> as a new "Browse" page. Two fixed shelves, then a daily
           draw from a dozen kinds of shelf (a year, a player count, a mechanic, a designer, hidden gems...), never two of a kind side
           by side. Each shelf is an Explore filter, so "See all" opens it there. Best Of stays as the by-year archive, and its walls
           are direction C.
@@ -95,14 +126,20 @@
       <h2>1 · Explore</h2>
       <p>All three keep the rail, the URL and the table; they change what sits around the table. Each opens on the same filters as /games, so <a href="/dev/design/explore?des=Reiner+Knizia&v=a">any Explore link</a> works with <code>/dev/design/explore</code> in front.</p>
       <div class="dirs">
+        <div class="dir rec">
+          <h3><a href="/dev/design/explore?v=d">D · Simple + Advanced</a> <span class="tag">Round 2</span></h3>
+          <p>A simpler layer on top of today's tool: search, five questions, a sort and covers, with a one-line summary. "Advanced" is today's rail, strip, table and charts, on the same filters.</p>
+          <p class="pro">Fewer controls and friendlier results for most visits, and the advanced tool untouched for the rest. Same URL, so links still work.</p>
+          <p class="con">Two layers to keep in step, and leaving Advanced has to drop filters Simple can't show (it says how many first).</p>
+        </div>
         <div class="dir">
           <h3><a href="/dev/design/explore?des=Uwe+Rosenberg&v=a">A · Side panel</a></h3>
           <p>The table stays the workspace, filling the height. Beside it, always on, "About these games": what sets them apart (click one to filter by it) and the charts.</p>
           <p class="pro">Both at once, with no scrolling; the closest to Explore today.</p>
           <p class="con">Costs the table a column at 1440px (Ratings goes), and only works on wide screens: below ~1200px the panel has to fold away again.</p>
         </div>
-        <div class="dir rec">
-          <h3><a href="/dev/design/explore?des=Uwe+Rosenberg&v=b">B · One page</a> <span class="tag">Recommended</span></h3>
+        <div class="dir">
+          <h3><a href="/dev/design/explore?des=Uwe+Rosenberg&v=b">B · One page</a> <span class="tag">Round 1 pick</span></h3>
           <p>The right side scrolls as a page: summary sentence → the best of these, as covers → the strip → what sets them apart → every game (table) → charts. The rail stays put beside it.</p>
           <p class="pro">Reads in the order you think: what is this, what's good in it, what's it like, then everything. Covers in Explore. It's the same page as a designer's, so one layout serves both.</p>
           <p class="con">The table isn't the whole height any more (a 40rem box), and anyone after the table alone scrolls past the overview. A "Jump to the table" link, or remembering where you were, would ease that.</p>
@@ -126,7 +163,7 @@
       </p>
       <div class="dirs">
         <div class="dir rec">
-          <h3><a href="/dev/design/browse">A · Daily mix</a> <span class="tag">Recommended</span></h3>
+          <h3><a href="/dev/design/browse">A · Mix</a> <span class="tag">Recommended</span></h3>
           <p>Two anchors (best of last year; new this year, by ratings so far), then a draw across families, at most one or two of each, interleaved so neighbours differ.</p>
           <p class="pro">The variety you asked for, with something you can count on at the top. Easy to add a family.</p>
           <p class="con">No sense of where you are in it; a page you'd scroll, not navigate.</p>
