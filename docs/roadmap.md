@@ -43,15 +43,15 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   it. Most "publishers" by game count are localisers (999 Games, Korea Boardgames, Hobby
   Japan), so they crowd publisher pages and a designer's publisher list. The catalog can spot
   localisers: they almost never publish a game alone, and share each game with five or more
-  others, so `/dev/design` leaves them out for now. Picking each game's original needs the
-  warehouse. *Warehouse: BGG lists a game's original publisher first (sometimes two or three),
-  then the rest alphabetically: KOSMOS for Catan, Feuerland for Terra Mystica, Leder Games for
-  Root. The warehouse loses that order: the Python processor dedupes links into a set, and the
-  Dataform rebuild (`feat/dataform-core`) uses `SELECT DISTINCT` and sorts the lists by ID. At
-  the least, keep each link's position in BGG's list. Then `games_features` can give the
-  publishers before the alphabetical run. When a list is alphabetical from the start, the order
-  can't tell us who was first. BGG's versions (each edition's publisher, year and language)
-  could settle those, but take an extra fetch.*
+  others, so `/dev/design` leaves them out for now. *Warehouse: BGG lists a game's original
+  publisher first (sometimes two or three), then the rest alphabetically: KOSMOS for Catan,
+  Feuerland for Terra Mystica, Leder Games for Root. The Dataform rebuild
+  (`feat/dataform-core`) keeps that order in `games_features.publishers` once
+  [bgg-data-warehouse#197](https://github.com/phenrickson/bgg-data-warehouse/pull/197) is
+  merged into it; production gets it when the rebuild ships. Then the viewer can take the
+  publishers before the alphabetical run. When a list is alphabetical from the start, the
+  order can't tell us who was first. BGG's versions (each edition's publisher, year and
+  language) could settle those, but take an extra fetch.*
 - **Guided map tour.** Scroll through how the map works and what it shows. A draft exists at
   `/dev/map/story`; it needs final copy and a public home. *Predictive-models: map
   coordinates and neighbours, so a refit of the embedding may change what the tour says.*
