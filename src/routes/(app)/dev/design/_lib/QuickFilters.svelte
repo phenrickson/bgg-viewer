@@ -19,7 +19,11 @@
     playtimeOf
   } from './simple';
 
-  let { scope = $bindable() }: { scope: Scope } = $props();
+  let {
+    scope = $bindable(),
+    /** Leave out the Players pill, for a page that asks about players itself. */
+    players: showPlayers = true
+  }: { scope: Scope; players?: boolean } = $props();
 
   let root: HTMLElement;
   let open = $state<string | null>(null);
@@ -33,7 +37,8 @@
     players: scope.bestAt != null ? `Best at ${scope.bestAt}` : null,
     time: playtimeOf(scope)?.label ?? null,
     weight: scope.weightBands.length ? scope.weightBands.map(bandWord).join(', ') : null,
-    era: eraOf(scope)?.label ?? null,
+    // A year range set elsewhere (a brushed chart) still says what it is.
+    era: eraOf(scope)?.label ?? (scope.yearMin != null || scope.yearMax != null ? `${scope.yearMin ?? '…'}–${scope.yearMax ?? 'now'}` : null),
     type: typeLabels.length ? (typeLabels.length > 2 ? `${typeLabels.length} types` : typeLabels.join(', ')) : null
   });
 
@@ -105,7 +110,7 @@
 {/snippet}
 
 <div class="quick" bind:this={root}>
-  {@render pill('players', 'Players', said.players, players, () => set({ bestAt: null }))}
+  {#if showPlayers}{@render pill('players', 'Players', said.players, players, () => set({ bestAt: null }))}{/if}
   {@render pill('time', 'Play time', said.time, time, () => set({ playtimeMin: null, playtimeMax: null }))}
   {@render pill('weight', 'Weight', said.weight, weight, () => set({ weightBands: [] }))}
   {#if !upcoming}{@render pill('era', 'Era', said.era, era, () => set({ yearMin: null, yearMax: null }))}{/if}

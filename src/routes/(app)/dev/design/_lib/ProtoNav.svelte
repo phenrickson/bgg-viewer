@@ -8,6 +8,7 @@
     { href: '/dev/design', label: 'Overview' },
     { href: '/dev/design/explore', label: 'Explore' },
     { href: '/dev/design/browse', label: 'Browse' },
+    { href: '/dev/design/dashboard', label: 'Dashboard' },
     { href: '/dev/design/people', label: 'People' },
     { href: '/dev/design/people/designer/Uwe%20Rosenberg', label: 'Designer' },
     { href: '/dev/design/people/publisher/GMT%20Games', label: 'Publisher' }

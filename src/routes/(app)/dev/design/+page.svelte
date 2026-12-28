@@ -28,6 +28,49 @@
     </header>
 
     <section class="round2">
+      <h2>Round 3</h2>
+      <ul class="recs">
+        <li>
+          <b><a href="/dev/design/dashboard">Dashboard</a> (new), a separate tool beside Explore</b>, not a toggle on it, so Explore
+          D's Simple/Advanced switch is superseded. How many players comes first (best at, or recommended at), then play time, weight,
+          era and type, four numbers, four charts that are also filters (best player count, weight, play time, year) and covers.
+          It writes Explore's filters, so "Open in Explore" carries them, except "recommended at N", which Explore can't ask yet.
+        </li>
+        <li>
+          <b><a href="/dev/design/people">People index</a>:</b> publishers count only games they likely published first (with hand
+          corrections for famous games), so localisers drop out without a separate rule. Rising designers are new since five years
+          ago and rated highest; Busiest designers have the most games since then.
+        </li>
+      </ul>
+      <h3>Where this was left, and what's next</h3>
+      <ul class="recs">
+        <li>
+          <b>The dashboard doesn't work yet.</b> Phil's review: it isn't simpler, because the games are hidden under the player row,
+          filters, numbers and four full-width charts (covers start about 800px down). The name is placeholder too. Options on the
+          table, none chosen: (1) games on the first screen with the four charts small in a column beside them, folding behind a
+          button on a phone; (2) no chart area, with each filter pill showing its own small chart when opened; (3) covers first,
+          charts after them.
+        </li>
+        <li>
+          <b>Profile charts: Phil's call.</b> The map, games-per-year and shape charts on profiles were called "just plain bad" and are
+          to go. Ideas being riffed on: complexity against all games, top mechanics and categories against how common they are,
+          best and recommended player counts, all reusing the charts panel's pieces and clicking through to Explore.
+        </li>
+        <li>
+          <b>Publishers.</b> The "likely original" rule ranks the index well, but per game it's often wrong outside the hand-corrected
+          famous games (Pegasus gets Captain Sonar and Kemet). The fix is the warehouse keeping BGG's publisher order (roadmap:
+          original publishers), being worked on in another session.
+        </li>
+        <li>
+          <b>Explore D's Simple/Advanced toggle</b> is superseded: the easier tool is its own page.
+        </li>
+        <li>
+          <b>Discover</b>, one question at a time, is a separate task (roadmap).
+        </li>
+      </ul>
+    </section>
+
+    <section class="round2">
       <h2>Round 2, after your review</h2>
       <p>What you decided, and what's new to look at. The round-1 write-up is below, unchanged.</p>
       <ul class="recs">
@@ -54,7 +97,7 @@
       <p class="note">
         Still open: whether a reload of Browse keeps the mix (it does now) or reshuffles; the copy throughout (placeholder);
         a page per person by ID rather than by name. Discover's simplification is a separate task. Original publishers wait on the
-        warehouse keeping BGG's publisher order (roadmap), so a few localisers still slip into the publisher lists.
+        warehouse keeping BGG's publisher order (roadmap).
       </p>
     </section>
 
