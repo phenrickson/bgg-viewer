@@ -90,6 +90,11 @@ something: the guided map tour (the embedding refit) and upcoming games (a clear
   games or charts about them, never both. Rework the layout, or come up with a separate
   style. Still vague. Goes hand in hand with the designer, artist and publisher pages, which
   shouldn't just be "here are the games" either.
+- **Discover, one question at a time.** Discover's job is to answer a couple of questions and
+  discover games. Today it asks everything at once and shows every match at once, which is a
+  lot. Instead, ask one question at a time, fade games in as the answers narrow them, and end
+  on a short list of recommendations. Separate from the simpler exploration tool that's part
+  of rethinking Explore.
 - **Game nights.** Set criteria, pick games, and save them as a session for a night or a trip.
   *Predictive-models: an ad hoc version was used for the Spain and up-north trips. A local
   app (`src/selections/app.py`) filters a collection and tags each game lock, maybe or other,
