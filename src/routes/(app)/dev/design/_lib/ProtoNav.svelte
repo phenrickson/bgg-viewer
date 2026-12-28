@@ -7,7 +7,7 @@
   const LINKS = [
     { href: '/dev/design', label: 'Overview' },
     { href: '/dev/design/explore', label: 'Explore' },
-    { href: '/dev/design/shelves', label: 'Shelves' },
+    { href: '/dev/design/browse', label: 'Browse' },
     { href: '/dev/design/people/designer/Uwe%20Rosenberg', label: 'Designer' },
     { href: '/dev/design/people/publisher/GMT%20Games', label: 'Publisher' }
   ];

@@ -36,7 +36,7 @@
           charts. No more swapping: you scroll from browsing to detail. It's also the same page as a designer's.
         </li>
         <li>
-          <b>Shelves → <a href="/dev/design/shelves">A · Daily mix</a>,</b> as a new "Browse" page. Two fixed shelves, then a daily
+          <b>Shelves → <a href="/dev/design/browse">A · Daily mix</a>,</b> as a new "Browse" page. Two fixed shelves, then a daily
           draw from a dozen kinds of shelf (a year, a player count, a mechanic, a designer, hidden gems...), never two of a kind side
           by side. Each shelf is an Explore filter, so "See all" opens it there. Best Of stays as the by-year archive, and its walls
           are direction C.
@@ -126,19 +126,19 @@
       </p>
       <div class="dirs">
         <div class="dir rec">
-          <h3><a href="/dev/design/shelves">A · Daily mix</a> <span class="tag">Recommended</span></h3>
+          <h3><a href="/dev/design/browse">A · Daily mix</a> <span class="tag">Recommended</span></h3>
           <p>Two anchors (best of last year; new this year, by ratings so far), then a draw across families, at most one or two of each, interleaved so neighbours differ.</p>
           <p class="pro">The variety you asked for, with something you can count on at the top. Easy to add a family.</p>
           <p class="con">No sense of where you are in it; a page you'd scroll, not navigate.</p>
         </div>
         <div class="dir">
-          <h3><a href="/dev/design/shelves?v=sections">B · Sections</a></h3>
+          <h3><a href="/dev/design/browse?v=sections">B · Sections</a></h3>
           <p>The same shelves grouped under When, How you play, What's in it and Who made it, three to a section, rotating within each.</p>
           <p class="pro">Orientation: you know where the player-count shelves are.</p>
           <p class="con">Less surprise, and a fixed skeleton that reads like a menu.</p>
         </div>
         <div class="dir">
-          <h3><a href="/dev/design/shelves?v=walls">C · Walls</a></h3>
+          <h3><a href="/dev/design/browse?v=walls">C · Walls</a></h3>
           <p>The mix drawn as Best Of's ten-across walls, ranked, no paging.</p>
           <p class="pro">Denser and calmer; exactly Best Of's look, so Best Of is just this page with year shelves.</p>
           <p class="con">Ten tall tiles per shelf makes a long page; less "keep scrolling" pull.</p>

@@ -8,7 +8,23 @@
   import Shelf from './Shelf.svelte';
   import { seeAllHref, shelfSql, toShelfGame, type Shelf as Recipe, type ShelfGame } from './shelves';
 
-  let { shelf, ranked = false, level = 2, wall = false }: { shelf: Recipe; ranked?: boolean; level?: 2 | 3; wall?: boolean } = $props();
+  let {
+    shelf,
+    ranked = false,
+    level = 2,
+    wall = false,
+    wrap,
+    minGames = 1
+  }: {
+    shelf: Recipe;
+    ranked?: boolean;
+    level?: 2 | 3;
+    wall?: boolean;
+    /** Narrows the shelf further, e.g. to the signed-in user's collection. */
+    wrap?: (where: string) => string;
+    /** Fewer games than this and the shelf leaves the page: a near-empty row is noise. */
+    minGames?: number;
+  } = $props();
 
   let games = $state.raw<ShelfGame[]>([]);
   let loading = $state(true);
@@ -24,8 +40,10 @@
   $effect(() => {
     if (!near || catalog.status !== 'ready') return;
     catalog.thumbnailsReady;
+    catalog.collectionUsername; // re-query when the collection filter comes or goes
     const mine = ++token;
-    query(shelfSql(shelf))
+    loading = true;
+    query(shelfSql(shelf, 24, wrap))
       .then((rows) => {
         if (mine !== token) return;
         games = rows.map(toShelfGame);
@@ -42,6 +60,10 @@
   <GameTile compact lead={i + 1} href="/games/{g.game_id}" name={g.name} thumbnail={g.thumbnail} />
 {/snippet}
 
-<div use:nearby>
+<div use:nearby class:gone={!loading && games.length < minGames}>
   <Shelf title={shelf.title} why={shelf.why} href={seeAllHref(shelf)} {games} {loading} {level} {wall} tile={ranked && !wall ? rankedTile : undefined} />
 </div>
+
+<style>
+  .gone { display: none; }
+</style>
